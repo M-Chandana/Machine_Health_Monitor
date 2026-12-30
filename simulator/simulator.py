@@ -14,7 +14,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / "backend" / ".env")
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--url", default="http://localhost:5000")
+    parser.add_argument("--url", default="http://127.0.0.1:5000")
     parser.add_argument("--machines", type=int, default=8, help="how many machines to simulate")
     parser.add_argument("--interval", type=float, default=2, help="seconds between readings")
     parser.add_argument(
