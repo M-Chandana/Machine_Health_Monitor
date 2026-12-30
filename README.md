@@ -13,8 +13,6 @@ Sensor data is simulated, so no hardware is needed.
 Sign in as `operator@example.com` or `manager@example.com` with the password `demo1234`.
 The demo simulates the server in your browser, so changes are lost when you reload the page.
 
-[![The app in a phone frame, with one critical machine](docs/screenshots/demo.png)](https://machine-health-monitor-iota.vercel.app)
-
 | Folder | Contents |
 |---|---|
 | `backend/` | Flask API, alert rules and live updates |
@@ -24,9 +22,9 @@ The demo simulates the server in your browser, so changes are lost when you relo
 
 ## Screenshots
 
-| Machines | Machine detail | Analytics |
-|---|---|---|
-| ![Machine list with search and filters](docs/screenshots/machines.png) | ![Live charts](docs/screenshots/machine.png) | ![Analytics](docs/screenshots/analytics.png) |
+| Machines | Machine detail |
+|---|---|
+| ![Machine list with search and filters](docs/screenshots/machines.png) | ![Live charts](docs/screenshots/machine.png) |
 
 | Maintenance | Alerts, dark mode |
 |---|---|
