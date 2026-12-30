@@ -5,6 +5,7 @@ import { API_URL } from '@/api/config';
 import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { PushSetting } from '@/components/PushSetting';
 import { useAcks } from '@/offline/AckProvider';
 import { colors, space } from '@/theme';
 
@@ -29,6 +30,7 @@ export default function SettingsScreen() {
         </Text>
         <Text style={styles.muted}>Server: {API_URL}</Text>
       </Card>
+      <PushSetting />
       {pending.length > 0 && (
         <Text style={styles.text}>
           Acknowledgements waiting to send: {pending.length}. If you log out, they stay on this
