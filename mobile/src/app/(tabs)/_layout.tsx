@@ -12,7 +12,9 @@ export default function TabLayout() {
   const { user } = useAuth();
 
   useEffect(() => {
-    const listening = listenForPush(() => router.navigate('/alerts'));
+    const listening = listenForPush((data) =>
+      router.navigate(data.maintenanceId ? '/service' : '/alerts'),
+    );
     return () => {
       void listening.then((stop) => stop());
     };

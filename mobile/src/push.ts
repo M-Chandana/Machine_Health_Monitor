@@ -5,6 +5,9 @@ import { Platform } from 'react-native';
 import { api } from '@/api/authorized';
 import { getItem, removeStartingWith, setItem } from '@/offline/storage';
 
+/** Alerts send `alertId`, maintenance reminders send `maintenanceId`. */
+type PushData = Record<string, unknown>;
+
 const TOKEN_KEY = 'pushToken';
 
 /** Expo Go cannot receive push notifications, so they need a development build. */
@@ -59,7 +62,7 @@ export async function disablePush() {
 }
 
 /** Show alerts while the app is open, and report taps, including the one that opened the app. */
-export async function listenForPush(onOpen: () => void) {
+export async function listenForPush(onOpen: (data: PushData) => void) {
   if (!pushSupported) return () => {};
   const Notifications = await loadNotifications();
   Notifications.setNotificationHandler({
@@ -70,13 +73,14 @@ export async function listenForPush(onOpen: () => void) {
       shouldSetBadge: false,
     }),
   });
-  if (await Notifications.getLastNotificationResponseAsync()) {
+  const last = await Notifications.getLastNotificationResponseAsync();
+  if (last) {
     await Notifications.clearLastNotificationResponseAsync();
-    onOpen();
+    onOpen(last.notification.request.content.data ?? {});
   }
-  const subscription = Notifications.addNotificationResponseReceivedListener(() => {
+  const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
     void Notifications.clearLastNotificationResponseAsync();
-    onOpen();
+    onOpen(response.notification.request.content.data ?? {});
   });
   return () => subscription.remove();
 }
