@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
+import { CurrentValues } from '@/components/CurrentValues';
 import { Message } from '@/components/Message';
 import { StatusBadge } from '@/components/StatusBadge';
 import { useMachines } from '@/queries';
@@ -27,6 +28,7 @@ export default function MachineScreen() {
       <Stack.Screen options={{ title: machine.name }} />
       <Text style={styles.location}>{machine.location}</Text>
       <StatusBadge status={machine.status} />
+      {machine.latest && <CurrentValues reading={machine.latest} />}
     </ScrollView>
   );
 }
