@@ -21,3 +21,11 @@ class User(db.Model):
 
     def to_dict(self):
         return {"id": self.id, "email": self.email, "role": self.role}
+
+
+class Machine(db.Model):
+    __tablename__ = "machines"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(120), unique=True, nullable=False)
+    location = db.Column(db.String(120), nullable=False)
