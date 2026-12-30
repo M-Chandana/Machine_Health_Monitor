@@ -2,7 +2,7 @@ from flask import Blueprint, abort, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
 from .errors import json_object
-from .extensions import db
+from .extensions import db, socketio
 from .models import Alert
 from .permissions import role_required
 from .timeutil import utcnow
@@ -50,4 +50,6 @@ def acknowledge(alert_id):
         abort(404, description="Alert not found.")
     if result.rowcount == 0 and alert.acknowledged_by != user_id:
         return {"error": "Someone else already acknowledged this.", "alert": alert.to_dict()}, 409
+    if result.rowcount:
+        socketio.emit("alert", alert.to_dict())
     return alert.to_dict()

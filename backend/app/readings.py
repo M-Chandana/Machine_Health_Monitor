@@ -56,8 +56,10 @@ def receive_reading():
     reading = parse_reading(json_object())
     db.session.add(reading)
     db.session.flush()
-    evaluate(reading, db.session)
+    changed_alerts = evaluate(reading, db.session)
     db.session.commit()
     body = reading.to_dict()
     socketio.emit("reading", body)
+    for alert in changed_alerts:
+        socketio.emit("alert", alert.to_dict())
     return body, 201
