@@ -1,4 +1,5 @@
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
+import Constants from 'expo-constants';
 import { isDevice } from 'expo-device';
 import { Platform } from 'react-native';
 
@@ -11,10 +12,7 @@ type PushData = Record<string, unknown>;
 const TOKEN_KEY = 'pushToken';
 
 /** Expo Go cannot receive push notifications, so they need a development build. */
-export const pushSupported =
-  Platform.OS !== 'web' &&
-  isDevice &&
-  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+export const pushSupported = Platform.OS !== 'web' && isDevice && !isRunningInExpoGo();
 
 // Loaded only when needed, because this module cannot start inside Expo Go.
 const loadNotifications = () => import('expo-notifications');
