@@ -36,11 +36,18 @@ def acknowledge(alert_id):
     if note and len(note) > MAX_NOTE_LENGTH:
         abort(400, description=f"note can have at most {MAX_NOTE_LENGTH} characters.")
 
+    user_id = int(get_jwt_identity())
+    # One conditional update, so two people acknowledging together cannot both win.
+    result = db.session.execute(
+        db.update(Alert)
+        .where(Alert.id == alert_id, Alert.acknowledged_by.is_(None))
+        .values(acknowledged_by=user_id, acknowledged_at=utcnow(), note=note)
+    )
+    db.session.commit()
+
     alert = db.session.get(Alert, alert_id)
     if not alert:
         abort(404, description="Alert not found.")
-    alert.acknowledged_by = int(get_jwt_identity())
-    alert.acknowledged_at = utcnow()
-    alert.note = note
-    db.session.commit()
+    if result.rowcount == 0 and alert.acknowledged_by != user_id:
+        return {"error": "Someone else already acknowledged this.", "alert": alert.to_dict()}, 409
     return alert.to_dict()
