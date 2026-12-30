@@ -3,12 +3,12 @@ import { io } from 'socket.io-client';
 
 import { refreshAccessToken } from '@/api/authorized';
 import { API_URL } from '@/api/config';
-import type { Machine, Range, Reading, ReadingPoint } from '@/api/types';
+import type { Alert, Machine, Range, Reading, ReadingPoint } from '@/api/types';
 import { useAuth } from '@/auth/AuthContext';
 import * as session from '@/auth/session';
 import { keys, queryClient } from '@/queries';
 
-import { appendReading, applyReading } from './merge';
+import { appendReading, applyReading, upsertAlert } from './merge';
 
 const RETRY_MS = 5_000;
 
@@ -35,6 +35,11 @@ function onReading(reading: Reading) {
   }
 }
 
+function onAlert(alert: Alert) {
+  queryClient.setQueryData<Alert[]>(keys.alerts, (old) => old && upsertAlert(old, alert));
+  queryClient.invalidateQueries({ queryKey: keys.machines });
+}
+
 export function LiveProvider({ children }: PropsWithChildren) {
   const userId = useAuth().user?.id;
   const [connected, setConnected] = useState(true);
@@ -55,6 +60,7 @@ export function LiveProvider({ children }: PropsWithChildren) {
       queryClient.invalidateQueries();
     });
     socket.on('reading', onReading);
+    socket.on('alert', onAlert);
     socket.on('disconnect', () => setConnected(false));
     socket.on('connect_error', async () => {
       setConnected(false);
