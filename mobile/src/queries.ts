@@ -1,0 +1,46 @@
+import { focusManager, QueryClient, onlineManager, useQuery } from '@tanstack/react-query';
+import NetInfo from '@react-native-community/netinfo';
+import { AppState, Platform } from 'react-native';
+
+import { api } from '@/api/authorized';
+import { ApiError } from '@/api/client';
+import type { Machine } from '@/api/types';
+
+const ONE_DAY = 24 * 60 * 60 * 1000;
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5_000,
+      gcTime: ONE_DAY,
+      // An error answer will not change by asking again. A lost connection might.
+      retry: (count, error) => !(error instanceof ApiError) && count < 1,
+    },
+  },
+});
+
+if (Platform.OS !== 'web') {
+  // The plant network may have no internet, so only the local connection matters.
+  onlineManager.setEventListener((setOnline) =>
+    NetInfo.addEventListener((state) => setOnline(state.isConnected !== false)),
+  );
+  focusManager.setEventListener((setFocused) => {
+    const subscription = AppState.addEventListener('change', (state) =>
+      setFocused(state === 'active'),
+    );
+    return () => subscription.remove();
+  });
+}
+
+export const keys = {
+  machines: ['machines'] as const,
+};
+
+export function useMachines() {
+  return useQuery({
+    queryKey: keys.machines,
+    queryFn: () => api<Machine[]>('/machines'),
+    // The server decides when a machine has gone silent, so ask regularly.
+    refetchInterval: 15_000,
+  });
+}
