@@ -7,6 +7,7 @@ from . import (  # noqa: F401
     auth,
     devices,
     errors,
+    export,
     health,
     machines,
     maintenance,
@@ -41,6 +42,7 @@ def create_app(overrides=None):
     app.register_blueprint(alerts.bp)
     app.register_blueprint(analytics.bp)
     app.register_blueprint(devices.bp)
+    app.register_blueprint(export.bp)
     app.register_blueprint(maintenance.bp)
     app.register_blueprint(photos.bp)
     app.register_blueprint(readings.bp)
