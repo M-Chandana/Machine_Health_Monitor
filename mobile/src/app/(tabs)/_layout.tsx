@@ -46,6 +46,15 @@ export default function TabLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="service"
+        options={{
+          title: 'Service',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="wrench-outline" color={color as string} size={size} />
+          ),
+        }}
+      />
       <Tabs.Protected guard={user?.role === 'manager'}>
         <Tabs.Screen
           name="analytics"

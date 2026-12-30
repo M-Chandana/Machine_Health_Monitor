@@ -5,7 +5,15 @@ import { AppState, Platform } from 'react-native';
 import { api } from '@/api/authorized';
 import { ApiError } from '@/api/client';
 import { upsertAlert } from '@/live/merge';
-import type { Alert, Machine, Range, ReadingPoint, Summary, User } from '@/api/types';
+import type {
+  Alert,
+  Machine,
+  MaintenanceTask,
+  Range,
+  ReadingPoint,
+  Summary,
+  User,
+} from '@/api/types';
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -37,6 +45,7 @@ export const keys = {
   machines: ['machines'] as const,
   alerts: ['alerts'] as const,
   operators: ['operators'] as const,
+  maintenance: ['maintenance'] as const,
   summary: (days: number) => ['summary', days] as const,
   readings: (machineId: number, range: Range) => ['readings', machineId, range] as const,
 };
@@ -73,5 +82,12 @@ export function useSummary(days: number) {
   return useQuery({
     queryKey: keys.summary(days),
     queryFn: () => api<Summary>(`/analytics/summary?days=${days}`),
+  });
+}
+
+export function useMaintenance() {
+  return useQuery({
+    queryKey: keys.maintenance,
+    queryFn: () => api<MaintenanceTask[]>('/maintenance'),
   });
 }

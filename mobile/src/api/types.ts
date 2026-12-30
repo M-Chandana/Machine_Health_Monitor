@@ -40,6 +40,17 @@ export type Alert = {
   photo_ids: number[];
 };
 
+export type MaintenanceTask = {
+  id: number;
+  machine_id: number;
+  machine_name: string;
+  title: string;
+  interval_days: number;
+  due_on: string;
+  done_at: string | null;
+  done_by: string | null;
+};
+
 export type DailyFigures = { date: string } & Record<Metric, { average: number; maximum: number }>;
 
 export type Summary = {

@@ -12,8 +12,9 @@ import { MetricChart } from '@/components/MetricChart';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { RangePicker } from '@/components/RangePicker';
 import { StatusBadge } from '@/components/StatusBadge';
+import { TaskCard } from '@/components/TaskCard';
 import { metricNames } from '@/format';
-import { useAlerts, useMachines, useReadings } from '@/queries';
+import { useAlerts, useMachines, useMaintenance, useReadings } from '@/queries';
 import { space } from '@/theme';
 import { makeStyles } from '@/ThemeProvider';
 
@@ -24,6 +25,7 @@ export default function MachineScreen() {
   const [range, setRange] = useState<Range>('15m');
   const machines = useMachines();
   const readings = useReadings(id, range);
+  const tasks = useMaintenance().data?.filter((task) => task.machine_id === id);
   const openAlerts = useAlerts().data?.filter(
     (alert) => alert.machine_id === id && alert.status === 'active',
   );
@@ -70,6 +72,9 @@ export default function MachineScreen() {
             onRetry={readings.refetch}
           />
         )}
+        {tasks?.map((task) => (
+          <TaskCard key={task.id} task={task} />
+        ))}
         {user?.role === 'manager' && (
           <Button
             label="Change limits"

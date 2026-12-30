@@ -30,6 +30,7 @@ function Navigator() {
           <Stack.Screen name="machine/[id]" options={{ title: 'Machine' }} />
           <Stack.Protected guard={user?.role === 'manager'}>
             <Stack.Screen name="limits/[id]" options={{ title: 'Limits' }} />
+            <Stack.Screen name="new-task" options={{ title: 'New maintenance task' }} />
           </Stack.Protected>
         </Stack.Protected>
         <Stack.Protected guard={!user}>
