@@ -43,7 +43,13 @@ def evaluate(reading, session):
     changed = []
     for metric in LIMITS:
         severity = sustained_level(metric, recent)
-        if severity and metric not in open_alerts:
+        alert = open_alerts.get(metric)
+        if alert:
+            if severity == "critical" and alert.severity == "warning":
+                alert.severity = "critical"
+                alert.value = getattr(reading, metric)
+                changed.append(alert)
+        elif severity:
             alert = Alert(
                 machine_id=reading.machine_id,
                 metric=metric,
