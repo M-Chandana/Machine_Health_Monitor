@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { SectionList, StyleSheet, Text } from 'react-native';
 
+import { AckNotice } from '@/components/AckNotice';
 import { AlertCard } from '@/components/AlertCard';
 import { Message } from '@/components/Message';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -23,9 +24,11 @@ export default function AlertsScreen() {
   return (
     <>
       <OfflineBanner updatedAt={alerts.dataUpdatedAt} />
+      <AckNotice />
       <SectionList
         {...pull}
         contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
         sections={sections}
         keyExtractor={(alert) => String(alert.id)}
         stickySectionHeadersEnabled={false}
