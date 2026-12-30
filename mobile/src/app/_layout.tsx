@@ -28,6 +28,7 @@ function Navigator() {
         <Stack.Protected guard={!!user}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Back' }} />
           <Stack.Screen name="machine/[id]" options={{ title: 'Machine' }} />
+          <Stack.Screen name="scan" options={{ title: 'Scan a machine' }} />
           <Stack.Protected guard={user?.role === 'manager'}>
             <Stack.Screen name="limits/[id]" options={{ title: 'Limits' }} />
             <Stack.Screen name="new-task" options={{ title: 'New maintenance task' }} />

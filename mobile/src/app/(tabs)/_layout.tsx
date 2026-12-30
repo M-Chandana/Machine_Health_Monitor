@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, Tabs } from 'expo-router';
 import { useEffect } from 'react';
+import { Pressable } from 'react-native';
 
 import { useAuth } from '@/auth/AuthContext';
 import { listenForPush } from '@/push';
@@ -32,6 +33,16 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Machines',
+          headerRight: () => (
+            <Pressable
+              accessibilityLabel="Scan a machine label"
+              accessibilityRole="button"
+              onPress={() => router.push('/scan')}
+              style={{ padding: 12 }}
+            >
+              <MaterialCommunityIcons name="qrcode-scan" color={colors.primary} size={24} />
+            </Pressable>
+          ),
           tabBarIcon: ({ color, size }) => (
             <MaterialCommunityIcons name="factory" color={color as string} size={size} />
           ),
