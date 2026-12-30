@@ -7,6 +7,7 @@ import { AlertCard } from '@/components/AlertCard';
 import { CurrentValues } from '@/components/CurrentValues';
 import { Message } from '@/components/Message';
 import { MetricChart } from '@/components/MetricChart';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { RangePicker } from '@/components/RangePicker';
 import { StatusBadge } from '@/components/StatusBadge';
 import { metricNames } from '@/format';
@@ -35,28 +36,31 @@ export default function MachineScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: machine.name }} />
-      <Text style={styles.location}>{machine.location}</Text>
-      <StatusBadge status={machine.status} />
-      {openAlerts?.map((alert) => (
-        <AlertCard key={alert.id} alert={alert} />
-      ))}
-      {machine.latest && <CurrentValues reading={machine.latest} />}
-      <RangePicker value={range} onChange={setRange} />
-      {readings.data ? (
-        metricNames.map((metric) => (
-          <MetricChart key={metric} metric={metric} readings={readings.data} />
-        ))
-      ) : (
-        <Message
-          isLoading={readings.isFetching}
-          error={readings.error}
-          empty="No readings in this period."
-          onRetry={readings.refetch}
-        />
-      )}
-    </ScrollView>
+    <>
+      <OfflineBanner updatedAt={machines.dataUpdatedAt} />
+      <ScrollView contentContainerStyle={styles.content}>
+        <Stack.Screen options={{ title: machine.name }} />
+        <Text style={styles.location}>{machine.location}</Text>
+        <StatusBadge status={machine.status} />
+        {openAlerts?.map((alert) => (
+          <AlertCard key={alert.id} alert={alert} />
+        ))}
+        {machine.latest && <CurrentValues reading={machine.latest} />}
+        <RangePicker value={range} onChange={setRange} />
+        {readings.data ? (
+          metricNames.map((metric) => (
+            <MetricChart key={metric} metric={metric} readings={readings.data} />
+          ))
+        ) : (
+          <Message
+            isLoading={readings.isFetching}
+            error={readings.error}
+            empty="No readings in this period."
+            onRetry={readings.refetch}
+          />
+        )}
+      </ScrollView>
+    </>
   );
 }
 

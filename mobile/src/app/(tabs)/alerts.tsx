@@ -3,6 +3,7 @@ import { SectionList, StyleSheet, Text } from 'react-native';
 
 import { AlertCard } from '@/components/AlertCard';
 import { Message } from '@/components/Message';
+import { OfflineBanner } from '@/components/OfflineBanner';
 import { useAlerts } from '@/queries';
 import { colors, space } from '@/theme';
 import { usePullToRefresh } from '@/usePullToRefresh';
@@ -20,27 +21,30 @@ export default function AlertsScreen() {
   }, [alerts.data]);
 
   return (
-    <SectionList
-      {...pull}
-      contentContainerStyle={styles.list}
-      sections={sections}
-      keyExtractor={(alert) => String(alert.id)}
-      stickySectionHeadersEnabled={false}
-      ListEmptyComponent={
-        <Message
-          isLoading={alerts.isFetching && !alerts.data}
-          error={alerts.data ? null : alerts.error}
-          empty="No alerts. All machines are within their limits."
-          onRetry={alerts.refetch}
-        />
-      }
-      renderSectionHeader={({ section }) => (
-        <Text accessibilityRole="header" style={styles.heading}>
-          {section.title} ({section.data.length})
-        </Text>
-      )}
-      renderItem={({ item }) => <AlertCard alert={item} />}
-    />
+    <>
+      <OfflineBanner updatedAt={alerts.dataUpdatedAt} />
+      <SectionList
+        {...pull}
+        contentContainerStyle={styles.list}
+        sections={sections}
+        keyExtractor={(alert) => String(alert.id)}
+        stickySectionHeadersEnabled={false}
+        ListEmptyComponent={
+          <Message
+            isLoading={alerts.isFetching && !alerts.data}
+            error={alerts.data ? null : alerts.error}
+            empty="No alerts. All machines are within their limits."
+            onRetry={alerts.refetch}
+          />
+        }
+        renderSectionHeader={({ section }) => (
+          <Text accessibilityRole="header" style={styles.heading}>
+            {section.title} ({section.data.length})
+          </Text>
+        )}
+        renderItem={({ item }) => <AlertCard alert={item} />}
+      />
+    </>
   );
 }
 
