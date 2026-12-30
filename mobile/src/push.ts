@@ -11,8 +11,12 @@ type PushData = Record<string, unknown>;
 
 const TOKEN_KEY = 'pushToken';
 
-/** Expo Go cannot receive push notifications, so they need a development build. */
-export const pushSupported = Platform.OS !== 'web' && isDevice && !isRunningInExpoGo();
+/** Created by `eas init`. Without it no phone can register for push notifications. */
+const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId;
+
+/** Expo Go cannot receive push notifications, and creating a channel there raises an error. */
+export const pushSupported =
+  Platform.OS !== 'web' && isDevice && !isRunningInExpoGo() && Boolean(projectId);
 
 // Loaded only when needed, because this module cannot start inside Expo Go.
 const loadNotifications = () => import('expo-notifications');
@@ -37,9 +41,6 @@ export async function isPushEnabled() {
 
 export async function enablePush() {
   await requestPermission();
-  const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-  if (!projectId) throw new Error('Push is not set up for this build. See the README.');
-
   const Notifications = await loadNotifications();
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
   await api('/devices', { method: 'POST', body: { push_token: token } });

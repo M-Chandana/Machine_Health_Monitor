@@ -46,7 +46,8 @@ export function PushSetting() {
         </View>
       ) : (
         <Text style={styles.muted}>
-          Push notifications need the installed app. They do not work in Expo Go or a browser.
+          Push notifications are not set up here. They need the installed app and do not work in
+          Expo Go or a browser. New alerts still appear in the Alerts tab.
         </Text>
       )}
       {error && (
