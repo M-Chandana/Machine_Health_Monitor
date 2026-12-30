@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
+import { PhoneFrame } from '@/components/PhoneFrame';
 import { LiveProvider } from '@/live/LiveProvider';
 import { AckProvider } from '@/offline/AckProvider';
 import { startSaving } from '@/offline/cache';
@@ -42,7 +43,7 @@ function Navigator() {
   );
 }
 
-export default function RootLayout() {
+function App() {
   useEffect(() => startSaving(queryClient), []);
 
   return (
@@ -57,5 +58,13 @@ export default function RootLayout() {
         </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <PhoneFrame>
+      <App />
+    </PhoneFrame>
   );
 }
