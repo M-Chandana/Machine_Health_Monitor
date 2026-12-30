@@ -36,10 +36,14 @@ def evaluate(reading, session):
         .limit(READINGS_TO_ALERT)
         .all()
     )
+    open_alerts = {
+        alert.metric: alert
+        for alert in Alert.query.filter_by(machine_id=reading.machine_id, status="active")
+    }
     changed = []
     for metric in LIMITS:
         severity = sustained_level(metric, recent)
-        if severity:
+        if severity and metric not in open_alerts:
             alert = Alert(
                 machine_id=reading.machine_id,
                 metric=metric,
