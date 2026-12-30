@@ -33,6 +33,9 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "prettier": "^3.10.3",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -40,7 +43,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src && prettier --check src",
+    "format": "prettier --write src",
+    "test": "node --test src/**/*.test.ts"
   },
   "private": true
 }
