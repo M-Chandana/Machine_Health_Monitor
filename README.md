@@ -126,6 +126,19 @@ Push does not work in Expo Go. It needs a development build:
 
 An iPhone also needs a paid Apple Developer account.
 
+## Deploy
+
+The app runs on Vercel and the server on Render, because the server needs a process that
+is always running for live updates, reminders and the simulator.
+
+1. **Server:** in Render choose New > Blueprint and select this repository. Enter a
+   password for the demo accounts when asked. The settings are in `render.yaml`.
+2. **App:** in Vercel import this repository with `mobile` as the root directory. Set
+   `EXPO_PUBLIC_API_URL` to the Render address, such as `https://example.onrender.com`.
+
+On Render's free plan the server sleeps after 15 minutes without visitors. The next visit
+takes about a minute, and the demo data starts again from the beginning.
+
 ## Tests
 
 ```powershell
@@ -137,7 +150,8 @@ cd mobile; npm test; npm run typecheck; npm run lint
 ## Limits
 
 - Alert limits are demo values, not safety limits for real equipment.
-- The included server is for development. Use HTTPS and a production server when deploying.
+- The hosted version is a demo. Real use needs a permanent database, personal accounts and a
+  limit on wrong password attempts.
 - Photos and maintenance changes need a connection. Only acknowledgements wait offline.
 - Readings are kept forever. A real plant would need a clean-up job.
 - Not yet tested on an iPhone.
