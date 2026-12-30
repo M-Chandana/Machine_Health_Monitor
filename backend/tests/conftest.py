@@ -1,3 +1,4 @@
+import shutil
 import sys
 from pathlib import Path
 
@@ -6,16 +7,17 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from app import create_app  # noqa: E402
+from app.extensions import db  # noqa: E402
+from app.seed import seed_machines, seed_users  # noqa: E402
 
 API_KEY = "test-sensor-key"
 
 
-@pytest.fixture
-def app(tmp_path):
+def make_app(database):
     return create_app(
         {
             "TESTING": True,
-            "SQLALCHEMY_DATABASE_URI": f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
+            "SQLALCHEMY_DATABASE_URI": f"sqlite:///{database.as_posix()}",
             "JWT_SECRET_KEY": "test-secret-that-is-long-enough-for-hs256",
             "SENSOR_API_KEY": API_KEY,
             "PUSH_ENABLED": False,
@@ -23,18 +25,32 @@ def app(tmp_path):
     )
 
 
-@pytest.fixture
-def client(app):
-    return app.test_client()
-
-
-@pytest.fixture(autouse=True)
-def demo_data(app):
-    from app.seed import seed_machines, seed_users
-
+@pytest.fixture(scope="session")
+def seeded_database(tmp_path_factory):
+    """Seed once per run, because hashing passwords is slow. Each test gets a copy."""
+    path = tmp_path_factory.mktemp("seed") / "seeded.db"
+    app = make_app(path)
     with app.app_context():
         seed_machines()
         seed_users("demo1234")
+        db.session.remove()
+        db.engine.dispose()
+    return path
+
+
+@pytest.fixture
+def app(seeded_database, tmp_path):
+    shutil.copy(seeded_database, tmp_path / "test.db")
+    app = make_app(tmp_path / "test.db")
+    yield app
+    with app.app_context():
+        db.session.remove()
+        db.engine.dispose()
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
 
 
 @pytest.fixture

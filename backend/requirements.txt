@@ -8,3 +8,4 @@ python-dotenv==1.2.5
 requests==2.34.2
 pytest==9.2.0
 python-socketio[client]==5.20.0
+pytest-xdist==3.9.0
