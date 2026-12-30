@@ -1,12 +1,20 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Alert } from '@/api/types';
+import { useAuth } from '@/auth/AuthContext';
 import { formatDateTime, formatValue, metrics } from '@/format';
+import { useAcks } from '@/offline/AckProvider';
 import { colors, radius, space } from '@/theme';
 
+import { AcknowledgeForm } from './AcknowledgeForm';
 import { StatusBadge } from './StatusBadge';
 
 export function AlertCard({ alert }: { alert: Alert }) {
+  const { user } = useAuth();
+  const { pending, acknowledge } = useAcks();
+  const waiting = pending.find((ack) => ack.alertId === alert.id);
+  const canAcknowledge = user?.role === 'operator' && !alert.acknowledged_by && !waiting;
+
   return (
     <View style={styles.card}>
       <StatusBadge status={alert.severity} />
@@ -27,6 +35,15 @@ export function AlertCard({ alert }: { alert: Alert }) {
           </Text>
           {alert.note && <Text style={styles.text}>{alert.note}</Text>}
         </View>
+      )}
+      {waiting && !alert.acknowledged_by && (
+        <View>
+          <Text style={styles.muted}>Acknowledged on this phone, waiting to send</Text>
+          {waiting.note !== '' && <Text style={styles.text}>{waiting.note}</Text>}
+        </View>
+      )}
+      {canAcknowledge && (
+        <AcknowledgeForm onSubmit={(note) => acknowledge?.({ alertId: alert.id, note })} />
       )}
     </View>
   );
