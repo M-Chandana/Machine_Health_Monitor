@@ -110,3 +110,14 @@ class Device(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.ForeignKey("users.id"), nullable=False)
     push_token = db.Column(db.String(255), unique=True, nullable=False)
+
+
+class MachineLimit(db.Model):
+    """Limits a manager chose for one machine. Measures without a row use the defaults."""
+
+    __tablename__ = "machine_limits"
+
+    machine_id = db.Column(db.ForeignKey("machines.id"), primary_key=True)
+    metric = db.Column(db.String(20), primary_key=True)
+    warning = db.Column(db.Float, nullable=False)
+    critical = db.Column(db.Float, nullable=False)

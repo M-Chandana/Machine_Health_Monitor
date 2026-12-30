@@ -1,6 +1,7 @@
 import pytest
 
 from app.alert_rules import level
+from app.limits import DEFAULT_LIMITS
 from app.models import Alert
 
 
@@ -17,7 +18,7 @@ def alerts(app):
     "value, expected", [(75, None), (75.1, "warning"), (90, "warning"), (90.1, "critical")]
 )
 def test_limits_are_exclusive(value, expected):
-    assert level("temperature", value) == expected
+    assert level(DEFAULT_LIMITS, "temperature", value) == expected
 
 
 def test_two_high_readings_are_not_enough(send, alerts):
