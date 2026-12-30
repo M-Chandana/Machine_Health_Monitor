@@ -1,0 +1,21 @@
+# Hosts the server on Render. The app itself is hosted on Vercel, see mobile/vercel.json.
+services:
+  - type: web
+    name: machine-health-monitor-api
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: bash backend/start.sh
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: SENSOR_API_KEY
+        generateValue: true
+      # Render asks for this password when the service is created.
+      - key: DEMO_PASSWORD
+        sync: false
+      # Any site may call the API, because requests need a token and never use cookies.
+      - key: CORS_ORIGINS
+        value: "*"
