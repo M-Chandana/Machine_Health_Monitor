@@ -3,6 +3,7 @@ from datetime import timedelta
 from flask import Blueprint, abort, request
 from flask_jwt_extended import jwt_required
 
+from .downsample import average_into_buckets
 from .extensions import db
 from .models import Alert, Machine, Reading
 from .timeutil import utcnow
@@ -14,6 +15,7 @@ RANGES = {
     "1h": timedelta(hours=1),
     "24h": timedelta(hours=24),
 }
+MAX_CHART_POINTS = 300
 SILENT_AFTER = timedelta(seconds=30)
 
 
@@ -65,7 +67,10 @@ def reading_history(machine_id):
         abort(400, description=f"range must be one of: {', '.join(RANGES)}.")
     if not db.session.get(Machine, machine_id):
         abort(404, description="Machine not found.")
-    readings = Reading.query.filter(
-        Reading.machine_id == machine_id, Reading.recorded_at >= utcnow() - span
-    ).order_by(Reading.recorded_at)
-    return [reading.to_dict() for reading in readings]
+    start = utcnow() - span
+    rows = db.session.execute(
+        db.select(Reading.recorded_at, Reading.temperature, Reading.pressure, Reading.vibration)
+        .where(Reading.machine_id == machine_id, Reading.recorded_at >= start)
+        .order_by(Reading.recorded_at)
+    )
+    return average_into_buckets(rows, start, span, MAX_CHART_POINTS)
