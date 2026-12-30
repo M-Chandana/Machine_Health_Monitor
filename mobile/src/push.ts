@@ -1,0 +1,59 @@
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { isDevice } from 'expo-device';
+import { Platform } from 'react-native';
+
+import { api } from '@/api/authorized';
+import { getItem, removeStartingWith, setItem } from '@/offline/storage';
+
+const TOKEN_KEY = 'pushToken';
+
+/** Expo Go cannot receive push notifications, so they need a development build. */
+export const pushSupported =
+  Platform.OS !== 'web' &&
+  isDevice &&
+  Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
+
+// Loaded only when needed, because this module cannot start inside Expo Go.
+const loadNotifications = () => import('expo-notifications');
+
+async function requestPermission() {
+  const Notifications = await loadNotifications();
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync('alerts', {
+      name: 'Machine alerts',
+      importance: Notifications.AndroidImportance.HIGH,
+    });
+  }
+  const { granted } = await Notifications.requestPermissionsAsync();
+  if (!granted) {
+    throw new Error('Notifications are blocked. Allow them in the phone settings.');
+  }
+}
+
+export async function isPushEnabled() {
+  return (await getItem(TOKEN_KEY)) !== null;
+}
+
+export async function enablePush() {
+  await requestPermission();
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+  if (!projectId) throw new Error('Push is not set up for this build. See the README.');
+
+  const Notifications = await loadNotifications();
+  const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+  await api('/devices', { method: 'POST', body: { push_token: token } });
+  await setItem(TOKEN_KEY, token);
+}
+
+/** Stop notifications on this phone. This also works offline. */
+export async function forgetPush() {
+  if (!pushSupported || !(await isPushEnabled())) return;
+  await removeStartingWith(TOKEN_KEY);
+  await (await loadNotifications()).unregisterForNotificationsAsync();
+}
+
+export async function disablePush() {
+  const token = await getItem(TOKEN_KEY);
+  if (token) await api('/devices', { method: 'DELETE', body: { push_token: token } });
+  await forgetPush();
+}
