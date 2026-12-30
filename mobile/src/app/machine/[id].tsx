@@ -1,9 +1,12 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
+import type { Range } from '@/api/types';
 import { CurrentValues } from '@/components/CurrentValues';
 import { Message } from '@/components/Message';
 import { MetricChart } from '@/components/MetricChart';
+import { RangePicker } from '@/components/RangePicker';
 import { StatusBadge } from '@/components/StatusBadge';
 import { metricNames } from '@/format';
 import { useMachines, useReadings } from '@/queries';
@@ -11,8 +14,9 @@ import { colors, space } from '@/theme';
 
 export default function MachineScreen() {
   const id = Number(useLocalSearchParams<{ id: string }>().id);
+  const [range, setRange] = useState<Range>('15m');
   const machines = useMachines();
-  const readings = useReadings(id, '1h');
+  const readings = useReadings(id, range);
   const machine = machines.data?.find((item) => item.id === id);
 
   if (!machine) {
@@ -32,6 +36,7 @@ export default function MachineScreen() {
       <Text style={styles.location}>{machine.location}</Text>
       <StatusBadge status={machine.status} />
       {machine.latest && <CurrentValues reading={machine.latest} />}
+      <RangePicker value={range} onChange={setRange} />
       {readings.data ? (
         metricNames.map((metric) => (
           <MetricChart key={metric} metric={metric} readings={readings.data} />
