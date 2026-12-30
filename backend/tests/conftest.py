@@ -54,3 +54,18 @@ def headers(login):
         return {"Authorization": f"Bearer {login(role)['access_token']}"}
 
     return _headers
+
+
+@pytest.fixture
+def send(client):
+    """Send one reading. Unset measures use safe values; `ago` is in seconds."""
+    from datetime import timedelta
+
+    from app.timeutil import to_iso, utcnow
+
+    def _send(machine_id=1, ago=0, **values):
+        body = {"machine_id": machine_id, "temperature": 60, "pressure": 6, "vibration": 2}
+        body["recorded_at"] = to_iso(utcnow() - timedelta(seconds=ago))
+        return client.post("/readings", json={**body, **values}, headers={"X-API-Key": API_KEY})
+
+    return _send
