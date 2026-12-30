@@ -2,10 +2,9 @@ import { DashPathEffect, Line as SkiaLine, useFont, vec } from '@shopify/react-n
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { CartesianChart, Line } from 'victory-native';
 
+import type { ChartPoint } from '@/chartPoints';
 import { formatTime } from '@/format';
 import { colors, statusStyles } from '@/theme';
-
-export type ChartPoint = { time: number; value: number };
 
 export type LineChartProps = {
   points: ChartPoint[];
@@ -15,7 +14,7 @@ export type LineChartProps = {
 
 export function LineChart({ points, warning, critical }: LineChartProps) {
   const font = useFont(Inter_500Medium, 11);
-  const values = points.map((point) => point.value);
+  const values = points.flatMap((point) => point.value ?? []);
   // Always show the warning limit, so the distance to it is visible.
   const domain: [number, number] = [Math.min(...values) * 0.9, Math.max(...values, warning) * 1.05];
 

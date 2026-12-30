@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { Metric, ReadingPoint } from '@/api/types';
+import { toChartPoints } from '@/chartPoints';
 import { formatValue, metrics } from '@/format';
 import { colors, radius, space } from '@/theme';
 
@@ -9,15 +10,8 @@ import { LineChart } from './LineChart';
 
 export function MetricChart({ metric, readings }: { metric: Metric; readings: ReadingPoint[] }) {
   const { label, warning, critical } = metrics[metric];
-  const points = useMemo(
-    () =>
-      readings.map((reading) => ({
-        time: Date.parse(reading.recorded_at),
-        value: reading[metric],
-      })),
-    [metric, readings],
-  );
-  const highest = Math.max(...points.map((point) => point.value));
+  const points = useMemo(() => toChartPoints(readings, metric), [metric, readings]);
+  const highest = Math.max(...readings.map((reading) => reading[metric]));
 
   return (
     <View style={styles.card}>
