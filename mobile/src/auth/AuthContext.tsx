@@ -32,12 +32,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       // Covers logout and a rejected refresh token. The next user must not see old data.
       if (!current) void clearSaved(queryClient);
     });
-    const start = async () => {
-      await restoreSaved(queryClient);
-      await session.restore();
-    };
-    start()
+    // A damaged cache must not stop anyone from signing in.
+    restoreSaved(queryClient)
       .catch((error) => console.warn('Could not restore saved data', error))
+      .then(session.restore)
+      .catch((error) => console.warn('Could not restore the session', error))
       .finally(() => setIsLoading(false));
     return unsubscribe;
   }, []);
