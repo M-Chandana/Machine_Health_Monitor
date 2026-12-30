@@ -49,7 +49,7 @@ export default function MachineScreen() {
         <RangePicker value={range} onChange={setRange} />
         {readings.data ? (
           metricNames.map((metric) => (
-            <MetricChart key={metric} metric={metric} readings={readings.data} />
+            <MetricChart key={metric} metric={metric} range={range} readings={readings.data} />
           ))
         ) : (
           <Message

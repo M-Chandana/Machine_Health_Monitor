@@ -1,14 +1,22 @@
 import { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { Metric, ReadingPoint } from '@/api/types';
+import type { Metric, Range, ReadingPoint } from '@/api/types';
 import { toChartPoints } from '@/chartPoints';
 import { formatValue, metrics } from '@/format';
 import { colors, radius, space } from '@/theme';
 
 import { LineChart } from './LineChart';
 
-export function MetricChart({ metric, readings }: { metric: Metric; readings: ReadingPoint[] }) {
+// Longer charts show averages, which can hide a short peak. Say so instead of naming a highest.
+const averages: Partial<Record<Range, string>> = {
+  '1h': 'Average of every 12 seconds',
+  '24h': 'Average of every 5 minutes',
+};
+
+type Props = { metric: Metric; range: Range; readings: ReadingPoint[] };
+
+export function MetricChart({ metric, range, readings }: Props) {
   const { label, warning, critical } = metrics[metric];
   const points = useMemo(() => toChartPoints(readings, metric), [metric, readings]);
   const highest = Math.max(...readings.map((reading) => reading[metric]));
@@ -18,7 +26,7 @@ export function MetricChart({ metric, readings }: { metric: Metric; readings: Re
       <View>
         <Text style={styles.title}>{label}</Text>
         <Text style={styles.muted}>
-          {points.length > 1 && `Highest ${formatValue(metric, highest)}. `}
+          {points.length > 1 && `${averages[range] ?? `Highest ${formatValue(metric, highest)}`}. `}
           Dashed lines: warning {formatValue(metric, warning)}, critical{' '}
           {formatValue(metric, critical)}
         </Text>
