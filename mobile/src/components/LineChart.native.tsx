@@ -4,7 +4,7 @@ import { CartesianChart, Line } from 'victory-native';
 
 import type { ChartPoint } from '@/chartPoints';
 import { formatTime } from '@/format';
-import { colors, statusStyles } from '@/theme';
+import { useTheme } from '@/ThemeProvider';
 
 export type LineChartProps = {
   points: ChartPoint[];
@@ -16,6 +16,7 @@ export type LineChartProps = {
 const LABEL_POSITIONS = [0.1, 0.5, 0.9];
 
 export function LineChart({ points, warning, critical }: LineChartProps) {
+  const { colors } = useTheme();
   const font = useFont(Inter_500Medium, 11);
   const values = points.flatMap((point) => point.value ?? []);
   // Always show the warning limit, so the distance to it is visible.
@@ -51,7 +52,7 @@ export function LineChart({ points, warning, critical }: LineChartProps) {
                 key={level}
                 p1={vec(chartBounds.left, y)}
                 p2={vec(chartBounds.right, y)}
-                color={statusStyles[level].color}
+                color={colors.status[level].color}
                 strokeWidth={1.5}
               >
                 <DashPathEffect intervals={[6, 4]} />

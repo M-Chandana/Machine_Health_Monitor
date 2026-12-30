@@ -4,9 +4,10 @@ import { useEffect } from 'react';
 
 import { useAuth } from '@/auth/AuthContext';
 import { listenForPush } from '@/push';
-import { colors } from '@/theme';
+import { useTheme } from '@/ThemeProvider';
 
 export default function TabLayout() {
+  const { colors } = useTheme();
   const { user } = useAuth();
 
   useEffect(() => {
@@ -21,6 +22,8 @@ export default function TabLayout() {
       screenOptions={{
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        headerStyle: { backgroundColor: colors.surface },
         headerTitleStyle: { color: colors.ink },
         sceneStyle: { backgroundColor: colors.background },
       }}

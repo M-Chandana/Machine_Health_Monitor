@@ -1,15 +1,17 @@
 import { useMemo } from 'react';
-import { SectionList, StyleSheet, Text } from 'react-native';
+import { SectionList, Text } from 'react-native';
 
 import { AckNotice } from '@/components/AckNotice';
 import { AlertCard } from '@/components/AlertCard';
 import { Message } from '@/components/Message';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { useAlerts } from '@/queries';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
 import { usePullToRefresh } from '@/usePullToRefresh';
+import { makeStyles } from '@/ThemeProvider';
 
 export default function AlertsScreen() {
+  const styles = useStyles();
   const alerts = useAlerts();
   const pull = usePullToRefresh(alerts.refetch);
 
@@ -51,7 +53,7 @@ export default function AlertsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   list: { padding: space.md, gap: space.sm },
   heading: { fontSize: 18, fontWeight: '700', color: colors.ink, marginTop: space.sm },
-});
+}));

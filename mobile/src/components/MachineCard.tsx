@@ -1,12 +1,14 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { Machine } from '@/api/types';
 import { formatDateTime, formatValue, metricNames, metrics } from '@/format';
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 import { StatusBadge } from './StatusBadge';
 
 export function MachineCard({ machine, onPress }: { machine: Machine; onPress: () => void }) {
+  const styles = useStyles();
   const { latest } = machine;
   return (
     <Pressable
@@ -38,7 +40,7 @@ export function MachineCard({ machine, onPress }: { machine: Machine; onPress: (
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -55,4 +57,4 @@ const styles = StyleSheet.create({
   values: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   value: { flexGrow: 1 },
   number: { fontSize: 17, fontWeight: '600', color: colors.ink, fontVariant: ['tabular-nums'] },
-});
+}));

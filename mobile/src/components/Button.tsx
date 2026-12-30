@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Pressable, Text } from 'react-native';
 
-import { colors, radius, space, touchTarget } from '@/theme';
+import { radius, space, touchTarget } from '@/theme';
+import { makeStyles, useTheme } from '@/ThemeProvider';
 
 type Props = {
   label: string;
@@ -10,6 +11,8 @@ type Props = {
 };
 
 export function Button({ label, onPress, busy = false, variant = 'primary' }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const filled = variant === 'primary';
   const color = filled ? colors.onPrimary : variant === 'danger' ? colors.danger : colors.primary;
   return (
@@ -33,7 +36,7 @@ export function Button({ label, onPress, busy = false, variant = 'primary' }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   button: {
     minHeight: touchTarget,
     borderRadius: radius,
@@ -44,4 +47,4 @@ const styles = StyleSheet.create({
   filled: { backgroundColor: colors.primary },
   pressed: { opacity: 0.75 },
   label: { fontSize: 16, fontWeight: '600' },
-});
+}));

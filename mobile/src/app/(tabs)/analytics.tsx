@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 import { AlertCounts } from '@/components/AlertCounts';
 import { Card } from '@/components/Card';
@@ -6,13 +6,15 @@ import { Message } from '@/components/Message';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { formatValue, metricNames, metrics } from '@/format';
 import { useSummary } from '@/queries';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 /** The server sends a plain UTC date, so show it without converting to local time. */
 const formatDay = (date: string) =>
   new Date(date).toLocaleDateString([], { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 export default function AnalyticsScreen() {
+  const styles = useStyles();
   const summary = useSummary();
   if (!summary.data) {
     return (
@@ -66,10 +68,10 @@ export default function AnalyticsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   content: { padding: space.md, gap: space.md },
   row: { flexDirection: 'row' },
   cell: { flex: 1, fontSize: 15, color: colors.ink },
   number: { textAlign: 'right', fontVariant: ['tabular-nums'] },
   muted: { fontSize: 13, color: colors.muted },
-});
+}));

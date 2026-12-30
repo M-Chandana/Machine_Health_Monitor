@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/Button';
-import { colors, radius, space, touchTarget } from '@/theme';
+import { radius, space, touchTarget } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 export default function LoginScreen() {
+  const styles = useStyles();
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -74,7 +76,7 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   content: {
@@ -101,4 +103,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   error: { color: colors.danger, fontSize: 15 },
-});
+}));

@@ -1,8 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { Metric, Reading } from '@/api/types';
 import { formatDateTime, formatValue, metricNames, metrics } from '@/format';
-import { colors, radius, space, statusStyles } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles, useTheme } from '@/ThemeProvider';
 
 function levelOf(metric: Metric, value: number) {
   if (value > metrics[metric].critical) return 'critical';
@@ -10,6 +11,8 @@ function levelOf(metric: Metric, value: number) {
 }
 
 export function CurrentValues({ reading }: { reading: Reading }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       {metricNames.map((metric) => {
@@ -18,11 +21,11 @@ export function CurrentValues({ reading }: { reading: Reading }) {
           <View key={metric} style={styles.row}>
             <Text style={styles.label}>{metrics[metric].label}</Text>
             {level && (
-              <Text style={[styles.level, { color: statusStyles[level].color }]}>
+              <Text style={[styles.level, { color: colors.status[level].color }]}>
                 Above {level} limit
               </Text>
             )}
-            <Text style={[styles.value, level && { color: statusStyles[level].color }]}>
+            <Text style={[styles.value, level && { color: colors.status[level].color }]}>
               {formatValue(metric, reading[metric])}
             </Text>
           </View>
@@ -33,7 +36,7 @@ export function CurrentValues({ reading }: { reading: Reading }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -47,4 +50,4 @@ const styles = StyleSheet.create({
   level: { fontSize: 13, fontWeight: '600' },
   value: { fontSize: 22, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
   time: { fontSize: 13, color: colors.muted },
-});
+}));

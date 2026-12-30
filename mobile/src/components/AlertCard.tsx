@@ -1,15 +1,17 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { Alert } from '@/api/types';
 import { useAuth } from '@/auth/AuthContext';
 import { formatDateTime, formatValue, metrics } from '@/format';
 import { useAcks } from '@/offline/AckProvider';
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 import { AcknowledgeForm } from './AcknowledgeForm';
 import { StatusBadge } from './StatusBadge';
 
 export function AlertCard({ alert }: { alert: Alert }) {
+  const styles = useStyles();
   const { user } = useAuth();
   const { pending, acknowledge } = useAcks();
   const waiting = pending.find((ack) => ack.alertId === alert.id);
@@ -49,7 +51,7 @@ export function AlertCard({ alert }: { alert: Alert }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -61,4 +63,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   text: { fontSize: 15, color: colors.ink },
   muted: { fontSize: 13, color: colors.muted },
-});
+}));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 
 import { API_URL } from '@/api/config';
 import { useAuth } from '@/auth/AuthContext';
@@ -7,9 +7,11 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PushSetting } from '@/components/PushSetting';
 import { useAcks } from '@/offline/AckProvider';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 export default function SettingsScreen() {
+  const styles = useStyles();
   const { user, signOut } = useAuth();
   const { pending } = useAcks();
   const [leaving, setLeaving] = useState(false);
@@ -42,8 +44,8 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   content: { padding: space.md, gap: space.md },
   text: { fontSize: 15, color: colors.ink },
   muted: { fontSize: 13, color: colors.muted },
-});
+}));

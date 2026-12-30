@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { Switch, Text, View } from 'react-native';
 
 import { disablePush, enablePush, isPushEnabled, pushSupported } from '@/push';
-import { colors, space, touchTarget } from '@/theme';
+import { space, touchTarget } from '@/theme';
+import { makeStyles, useTheme } from '@/ThemeProvider';
 
 import { Card } from './Card';
 
 export function PushSetting() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [enabled, setEnabled] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +58,7 @@ export function PushSetting() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -66,4 +69,4 @@ const styles = StyleSheet.create({
   text: { flexShrink: 1, fontSize: 15, color: colors.ink },
   muted: { fontSize: 13, color: colors.muted },
   error: { fontSize: 14, color: colors.danger },
-});
+}));

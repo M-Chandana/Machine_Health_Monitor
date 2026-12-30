@@ -1,9 +1,11 @@
 import type { PropsWithChildren } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 export function Card({ title, children }: PropsWithChildren<{ title: string }>) {
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <Text accessibilityRole="header" style={styles.title}>
@@ -14,7 +16,7 @@ export function Card({ title, children }: PropsWithChildren<{ title: string }>) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -24,4 +26,4 @@ const styles = StyleSheet.create({
     gap: space.sm,
   },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
-});
+}));

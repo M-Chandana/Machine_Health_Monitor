@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { ScrollView, Text } from 'react-native';
 
 import type { Range } from '@/api/types';
 import { AlertCard } from '@/components/AlertCard';
@@ -12,9 +12,11 @@ import { RangePicker } from '@/components/RangePicker';
 import { StatusBadge } from '@/components/StatusBadge';
 import { metricNames } from '@/format';
 import { useAlerts, useMachines, useReadings } from '@/queries';
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 export default function MachineScreen() {
+  const styles = useStyles();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const [range, setRange] = useState<Range>('15m');
   const machines = useMachines();
@@ -64,7 +66,7 @@ export default function MachineScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   content: { padding: space.md, gap: space.md },
   location: { fontSize: 16, color: colors.muted },
-});
+}));

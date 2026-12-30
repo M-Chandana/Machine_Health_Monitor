@@ -1,6 +1,7 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Text, View } from 'react-native';
 
-import { colors, space } from '@/theme';
+import { space } from '@/theme';
+import { makeStyles, useTheme } from '@/ThemeProvider';
 
 import { Button } from './Button';
 
@@ -13,6 +14,8 @@ type Props = {
 
 /** Fills a screen that has no data to show, and says why. */
 export function Message({ isLoading, error, empty, onRetry }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   if (isLoading) {
     return (
       <View style={styles.box}>
@@ -28,7 +31,7 @@ export function Message({ isLoading, error, empty, onRetry }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   box: { padding: space.xl, gap: space.md, alignItems: 'center' },
   text: { fontSize: 16, color: colors.muted, textAlign: 'center' },
-});
+}));

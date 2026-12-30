@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
-import { FlatList, StyleSheet } from 'react-native';
+import { FlatList } from 'react-native';
 
 import { MachineCard } from '@/components/MachineCard';
 import { Message } from '@/components/Message';
@@ -9,8 +9,10 @@ import { useMachines } from '@/queries';
 import { sortByUrgency } from '@/sortMachines';
 import { space } from '@/theme';
 import { usePullToRefresh } from '@/usePullToRefresh';
+import { makeStyles } from '@/ThemeProvider';
 
 export default function MachinesScreen() {
+  const styles = useStyles();
   const machines = useMachines();
   const sorted = useMemo(() => sortByUrgency(machines.data ?? []), [machines.data]);
   const pull = usePullToRefresh(machines.refetch);
@@ -38,6 +40,6 @@ export default function MachinesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
   list: { padding: space.md, gap: space.md },
-});
+}));

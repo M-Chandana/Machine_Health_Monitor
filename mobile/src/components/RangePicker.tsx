@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { Range } from '@/api/types';
-import { colors, radius, touchTarget } from '@/theme';
+import { radius, touchTarget } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 const options: { value: Range; label: string }[] = [
   { value: '15m', label: '15 min' },
@@ -16,6 +17,7 @@ export function RangePicker({
   value: Range;
   onChange: (range: Range) => void;
 }) {
+  const styles = useStyles();
   return (
     <View accessibilityRole="radiogroup" style={styles.group}>
       {options.map((option) => {
@@ -36,7 +38,7 @@ export function RangePicker({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   group: {
     flexDirection: 'row',
     borderWidth: 1,
@@ -48,4 +50,4 @@ const styles = StyleSheet.create({
   selected: { backgroundColor: colors.primary },
   label: { fontSize: 15, fontWeight: '600', color: colors.primary },
   selectedLabel: { color: colors.onPrimary },
-});
+}));

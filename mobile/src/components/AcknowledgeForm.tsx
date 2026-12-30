@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 import { Button } from './Button';
 
 const MAX_NOTE_LENGTH = 500;
 
 export function AcknowledgeForm({ onSubmit }: { onSubmit: (note: string) => void }) {
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState('');
 
@@ -30,7 +32,7 @@ export function AcknowledgeForm({ onSubmit }: { onSubmit: (note: string) => void
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   form: { gap: space.sm },
   label: { fontSize: 14, fontWeight: '600', color: colors.ink },
   input: {
@@ -43,4 +45,4 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlignVertical: 'top',
   },
-});
+}));

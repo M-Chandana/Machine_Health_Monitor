@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import type { Metric, Range, ReadingPoint } from '@/api/types';
 import { toChartPoints } from '@/chartPoints';
 import { formatValue, metrics } from '@/format';
-import { colors, radius, space } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 import { LineChart } from './LineChart';
 
@@ -17,6 +18,7 @@ const averages: Partial<Record<Range, string>> = {
 type Props = { metric: Metric; range: Range; readings: ReadingPoint[] };
 
 export function MetricChart({ metric, range, readings }: Props) {
+  const styles = useStyles();
   const { label, warning, critical } = metrics[metric];
   const points = useMemo(() => toChartPoints(readings, metric), [metric, readings]);
   const highest = Math.max(...readings.map((reading) => reading[metric]));
@@ -42,7 +44,7 @@ export function MetricChart({ metric, range, readings }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   card: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -54,4 +56,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   muted: { fontSize: 13, color: colors.muted },
   chart: { height: 180 },
-});
+}));

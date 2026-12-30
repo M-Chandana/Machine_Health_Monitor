@@ -1,12 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useAcks } from '@/offline/AckProvider';
-import { colors, radius, space, statusStyles } from '@/theme';
+import { radius, space } from '@/theme';
+import { makeStyles } from '@/ThemeProvider';
 
 import { Button } from './Button';
 
 /** Tells the user when an acknowledgement could not be saved, and why. */
 export function AckNotice() {
+  const styles = useStyles();
   const { notice, clearNotice } = useAcks();
   if (!notice || !clearNotice) return null;
   return (
@@ -17,13 +19,13 @@ export function AckNotice() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => ({
   box: {
     margin: space.md,
     padding: space.md,
     gap: space.sm,
     borderRadius: radius,
-    backgroundColor: statusStyles.warning.tint,
+    backgroundColor: colors.status.warning.tint,
   },
   text: { fontSize: 15, color: colors.ink },
-});
+}));
