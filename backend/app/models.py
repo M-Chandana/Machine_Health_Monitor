@@ -138,3 +138,33 @@ class AlertPhoto(db.Model):
     uploaded_by = db.Column(db.ForeignKey("users.id"), nullable=False)
     filename = db.Column(db.String(60), unique=True, nullable=False)
     created_at = db.Column(db.DateTime, nullable=False)
+
+
+class MaintenanceTask(db.Model):
+    """Regular service work on a machine. Dates are UTC days."""
+
+    __tablename__ = "maintenance_tasks"
+
+    id = db.Column(db.Integer, primary_key=True)
+    machine_id = db.Column(db.ForeignKey("machines.id"), nullable=False, index=True)
+    title = db.Column(db.String(120), nullable=False)
+    interval_days = db.Column(db.Integer, nullable=False)
+    due_on = db.Column(db.Date, nullable=False)
+    done_at = db.Column(db.DateTime)
+    done_by = db.Column(db.ForeignKey("users.id"))
+    reminded_for = db.Column(db.Date)
+
+    machine = db.relationship(Machine, lazy="joined")
+    last_worker = db.relationship(User, lazy="joined")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "machine_id": self.machine_id,
+            "machine_name": self.machine.name,
+            "title": self.title,
+            "interval_days": self.interval_days,
+            "due_on": self.due_on.isoformat(),
+            "done_at": to_iso(self.done_at),
+            "done_by": self.last_worker.email if self.last_worker else None,
+        }
