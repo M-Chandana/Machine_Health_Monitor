@@ -3,12 +3,14 @@ from flask import Blueprint, abort
 from .errors import json_object
 from .extensions import db
 from .models import Machine, Reading
+from .permissions import sensor_key_required
 from .timeutil import utcnow
 
 bp = Blueprint("readings", __name__)
 
 
 @bp.post("/readings")
+@sensor_key_required
 def receive_reading():
     body = json_object()
     machine = db.session.get(Machine, body.get("machine_id") or 0)
