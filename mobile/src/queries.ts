@@ -4,7 +4,7 @@ import { AppState, Platform } from 'react-native';
 
 import { api } from '@/api/authorized';
 import { ApiError } from '@/api/client';
-import type { Machine } from '@/api/types';
+import type { Machine, Range, ReadingPoint } from '@/api/types';
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -34,6 +34,7 @@ if (Platform.OS !== 'web') {
 
 export const keys = {
   machines: ['machines'] as const,
+  readings: (machineId: number, range: Range) => ['readings', machineId, range] as const,
 };
 
 export function useMachines() {
@@ -42,5 +43,12 @@ export function useMachines() {
     queryFn: () => api<Machine[]>('/machines'),
     // The server decides when a machine has gone silent, so ask regularly.
     refetchInterval: 15_000,
+  });
+}
+
+export function useReadings(machineId: number, range: Range) {
+  return useQuery({
+    queryKey: keys.readings(machineId, range),
+    queryFn: () => api<ReadingPoint[]>(`/machines/${machineId}/readings?range=${range}`),
   });
 }
