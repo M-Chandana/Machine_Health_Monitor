@@ -31,7 +31,23 @@
       "expo-sqlite",
       "expo-font",
       "expo-notifications",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Used to scan machine labels and to add photos to alerts.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Used to scan machine labels and to add photos to alerts.",
+          "photosPermission": "Used to add photos to alerts.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "machinehealth"
   }

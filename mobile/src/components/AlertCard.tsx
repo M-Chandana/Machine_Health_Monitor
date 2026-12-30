@@ -8,6 +8,7 @@ import { radius, space } from '@/theme';
 import { makeStyles } from '@/ThemeProvider';
 
 import { AcknowledgeForm } from './AcknowledgeForm';
+import { AlertPhotos } from './AlertPhotos';
 import { AssignAlert } from './AssignAlert';
 import { StatusBadge } from './StatusBadge';
 
@@ -56,6 +57,7 @@ export function AlertCard({ alert }: { alert: Alert }) {
           {waiting.note !== '' && <Text style={styles.text}>{waiting.note}</Text>}
         </View>
       )}
+      <AlertPhotos alert={alert} />
       {canAcknowledge && (
         <AcknowledgeForm onSubmit={(note) => acknowledge?.({ alertId: alert.id, note })} />
       )}
