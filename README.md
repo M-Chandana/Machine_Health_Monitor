@@ -6,6 +6,15 @@ needs attention, why, and what has been done about it.
 
 Sensor data is simulated, so no hardware is needed.
 
+## Live demo
+
+**[machine-health-monitor-iota.vercel.app](https://machine-health-monitor-iota.vercel.app)**
+
+Sign in as `operator@example.com` or `manager@example.com` with the password `demo1234`.
+The demo simulates the server in your browser, so changes are lost when you reload the page.
+
+[![The app in a phone frame, with one critical machine](docs/screenshots/demo.png)](https://machine-health-monitor-iota.vercel.app)
+
 | Folder | Contents |
 |---|---|
 | `backend/` | Flask API, alert rules and live updates |
