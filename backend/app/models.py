@@ -51,3 +51,52 @@ class Reading(db.Model):
             "vibration": self.vibration,
             "recorded_at": to_iso(self.recorded_at),
         }
+
+
+class Alert(db.Model):
+    __tablename__ = "alerts"
+    # The database itself guarantees one open alert per machine and measure.
+    __table_args__ = (
+        db.Index(
+            "uq_alerts_one_active",
+            "machine_id",
+            "metric",
+            unique=True,
+            sqlite_where=db.text("status = 'active'"),
+            postgresql_where=db.text("status = 'active'"),
+        ),
+        db.Index("ix_alerts_created", "created_at"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    machine_id = db.Column(db.ForeignKey("machines.id"), nullable=False)
+    metric = db.Column(db.String(20), nullable=False)
+    value = db.Column(db.Float, nullable=False)
+    severity = db.Column(db.Enum("warning", "critical", name="alert_severity"), nullable=False)
+    status = db.Column(
+        db.Enum("active", "resolved", name="alert_status"), nullable=False, default="active"
+    )
+    created_at = db.Column(db.DateTime, nullable=False)
+    resolved_at = db.Column(db.DateTime)
+    acknowledged_by = db.Column(db.ForeignKey("users.id"))
+    acknowledged_at = db.Column(db.DateTime)
+    note = db.Column(db.String(500))
+
+    machine = db.relationship(Machine, lazy="joined")
+    acknowledger = db.relationship(User, lazy="joined")
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "machine_id": self.machine_id,
+            "machine_name": self.machine.name,
+            "metric": self.metric,
+            "value": self.value,
+            "severity": self.severity,
+            "status": self.status,
+            "created_at": to_iso(self.created_at),
+            "resolved_at": to_iso(self.resolved_at),
+            "acknowledged_by": self.acknowledger.email if self.acknowledger else None,
+            "acknowledged_at": to_iso(self.acknowledged_at),
+            "note": self.note,
+        }
