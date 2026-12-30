@@ -1,7 +1,11 @@
+import random
+from datetime import timedelta
+
 import click
 
 from .extensions import db
-from .models import Machine, User
+from .models import Alert, Machine, Reading, User
+from .timeutil import utcnow
 
 MACHINES = [
     ("CNC Mill 1", "Hall A"),
@@ -13,6 +17,17 @@ MACHINES = [
     ("Packaging Unit", "Hall B"),
     ("Injection Moulder", "Hall C"),
 ]
+
+HISTORY = timedelta(days=7)
+HISTORY_STEP = timedelta(minutes=2)
+SPIKE_READINGS = 6
+NORMAL = {"temperature": (60, 2.5), "pressure": (6, 0.3), "vibration": (2, 0.3)}
+SPIKES = {
+    ("temperature", "warning"): 82,
+    ("temperature", "critical"): 96,
+    ("pressure", "warning"): 9,
+    ("vibration", "critical"): 8.2,
+}
 
 
 def seed_machines():
@@ -34,6 +49,52 @@ def seed_users(password):
     return True
 
 
+def machine_history(machine_id, now, rng):
+    """Build past readings with a few spikes, and one closed alert for each spike."""
+    count = HISTORY // HISTORY_STEP
+    readings, alerts = [], []
+    # Later machines spike more often, so the analytics screen has something to compare.
+    chance = 0.0004 * machine_id
+    spike, remaining = None, 0
+    for index in range(count):
+        time = now - HISTORY + index * HISTORY_STEP
+        if remaining == 0 and count - index > 2 * SPIKE_READINGS and rng.random() < chance:
+            spike, remaining = rng.choice(list(SPIKES)), SPIKE_READINGS
+            alerts.append(
+                {
+                    "machine_id": machine_id,
+                    "metric": spike[0],
+                    "severity": spike[1],
+                    "value": SPIKES[spike],
+                    "status": "resolved",
+                    "created_at": time + 2 * HISTORY_STEP,
+                    "resolved_at": time + (SPIKE_READINGS + 1) * HISTORY_STEP,
+                }
+            )
+        values = {metric: rng.gauss(mean, spread) for metric, (mean, spread) in NORMAL.items()}
+        if remaining:
+            values[spike[0]] = SPIKES[spike]
+            remaining -= 1
+        rounded = {metric: round(value, 2) for metric, value in values.items()}
+        readings.append({"machine_id": machine_id, "recorded_at": time, **rounded})
+    return readings, alerts
+
+
+def seed_history(rng=None):
+    """Add a week of past data, so charts and analytics are useful from the start."""
+    if Reading.query.first():
+        return False
+    rng = rng or random.Random()
+    now = utcnow()
+    for machine in Machine.query.all():
+        readings, alerts = machine_history(machine.id, now, rng)
+        db.session.execute(db.insert(Reading), readings)
+        if alerts:
+            db.session.execute(db.insert(Alert), alerts)
+    db.session.commit()
+    return True
+
+
 def register(app):
     @app.cli.command("seed")
     @click.option("--password", default="demo1234", help="Password for the demo users.")
@@ -41,3 +102,4 @@ def register(app):
         """Fill an empty database with demo data."""
         click.echo("Machines added" if seed_machines() else "Machines already exist")
         click.echo("Users added" if seed_users(password) else "Users already exist")
+        click.echo("History added" if seed_history() else "Readings already exist")
