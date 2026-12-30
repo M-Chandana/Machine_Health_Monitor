@@ -12,6 +12,9 @@ Sensor data is simulated, so no hardware is needed.
 
 Sign in as `operator@example.com` or `manager@example.com` with the password `demo1234`.
 The demo simulates the server in your browser, so changes are lost when you reload the page.
+The Analytics section appears only for the manager.
+
+[![The manager's view in a phone frame, with one critical machine](docs/screenshots/demo.png)](https://machine-health-monitor-iota.vercel.app)
 
 | Folder | Contents |
 |---|---|
@@ -22,9 +25,9 @@ The demo simulates the server in your browser, so changes are lost when you relo
 
 ## Screenshots
 
-| Machines | Machine detail |
-|---|---|
-| ![Machine list with search and filters](docs/screenshots/machines.png) | ![Live charts](docs/screenshots/machine.png) |
+| Machines | Machine detail | Analytics (manager only) |
+|---|---|---|
+| ![Machine list with search and filters](docs/screenshots/machines.png) | ![Live charts](docs/screenshots/machine.png) | ![Analytics](docs/screenshots/analytics.png) |
 
 | Maintenance | Alerts, dark mode |
 |---|---|
