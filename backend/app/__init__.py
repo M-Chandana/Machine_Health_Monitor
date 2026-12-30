@@ -1,8 +1,9 @@
 from flask import Flask
+from flask_cors import CORS
 
-from . import alerts, analytics, auth, devices, errors, health, machines, models, readings, seed  # noqa: F401
+from . import alerts, analytics, auth, devices, errors, health, machines, models, readings, seed, sockets  # noqa: F401
 from .config import load_config, require_secrets
-from .extensions import db, jwt
+from .extensions import db, jwt, socketio
 
 
 def create_app(overrides=None):
@@ -13,6 +14,8 @@ def create_app(overrides=None):
 
     db.init_app(app)
     jwt.init_app(app)
+    CORS(app, origins=app.config["CORS_ORIGINS"])
+    socketio.init_app(app, cors_allowed_origins=app.config["CORS_ORIGINS"])
 
     errors.register(app)
     app.register_blueprint(health.bp)
