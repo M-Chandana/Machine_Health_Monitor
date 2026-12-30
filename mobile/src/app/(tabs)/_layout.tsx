@@ -18,7 +18,7 @@ export default function TabLayout() {
         options={{
           title: 'Machines',
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="factory" color={color} size={size} />
+            <MaterialCommunityIcons name="factory" color={color as string} size={size} />
           ),
         }}
       />
