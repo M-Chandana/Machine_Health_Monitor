@@ -13,16 +13,12 @@ import type { Alert } from '@/api/types';
 import { useAuth } from '@/auth/AuthContext';
 import * as session from '@/auth/session';
 import { useLive } from '@/live/LiveProvider';
-import { upsertAlert } from '@/live/merge';
-import { keys, queryClient } from '@/queries';
+import { showAlert } from '@/queries';
 
 import { createAckQueue, type AckQueue, type PendingAck, type SendResult } from './ackQueue';
 import { getItem, setItem } from './storage';
 
 const AckContext = createContext<AckQueue | null>(null);
-
-const showAlert = (alert: Alert) =>
-  queryClient.setQueryData<Alert[]>(keys.alerts, (old) => old && upsertAlert(old, alert));
 
 async function sendAck({ alertId, note }: PendingAck, userId: number): Promise<SendResult> {
   // Never send one person's acknowledgement as someone else.

@@ -35,6 +35,9 @@ export type Alert = {
   acknowledged_by: string | null;
   acknowledged_at: string | null;
   note: string | null;
+  assigned_to: string | null;
+  escalated_at: string | null;
+  photo_ids: number[];
 };
 
 export type DailyFigures = { date: string } & Record<Metric, { average: number; maximum: number }>;

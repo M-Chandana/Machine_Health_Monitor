@@ -4,7 +4,8 @@ import { AppState, Platform } from 'react-native';
 
 import { api } from '@/api/authorized';
 import { ApiError } from '@/api/client';
-import type { Alert, Machine, Range, ReadingPoint, Summary } from '@/api/types';
+import { upsertAlert } from '@/live/merge';
+import type { Alert, Machine, Range, ReadingPoint, Summary, User } from '@/api/types';
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -35,6 +36,7 @@ if (Platform.OS !== 'web') {
 export const keys = {
   machines: ['machines'] as const,
   alerts: ['alerts'] as const,
+  operators: ['operators'] as const,
   summary: (days: number) => ['summary', days] as const,
   readings: (machineId: number, range: Range) => ['readings', machineId, range] as const,
 };
@@ -58,6 +60,14 @@ export function useReadings(machineId: number, range: Range) {
 export function useAlerts() {
   return useQuery({ queryKey: keys.alerts, queryFn: () => api<Alert[]>('/alerts') });
 }
+
+export function useOperators() {
+  return useQuery({ queryKey: keys.operators, queryFn: () => api<User[]>('/auth/operators') });
+}
+
+/** Show an alert the server just sent back, without loading the whole list again. */
+export const showAlert = (alert: Alert) =>
+  queryClient.setQueryData<Alert[]>(keys.alerts, (old) => old && upsertAlert(old, alert));
 
 export function useSummary(days: number) {
   return useQuery({

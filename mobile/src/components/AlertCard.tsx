@@ -8,6 +8,7 @@ import { radius, space } from '@/theme';
 import { makeStyles } from '@/ThemeProvider';
 
 import { AcknowledgeForm } from './AcknowledgeForm';
+import { AssignAlert } from './AssignAlert';
 import { StatusBadge } from './StatusBadge';
 
 export function AlertCard({ alert }: { alert: Alert }) {
@@ -30,6 +31,17 @@ export function AlertCard({ alert }: { alert: Alert }) {
           {alert.resolved_at && `, back to normal ${formatDateTime(alert.resolved_at)}`}
         </Text>
       </View>
+      {alert.escalated_at && (
+        <Text style={styles.escalated}>
+          No one responded in time. Managers were told {formatDateTime(alert.escalated_at)}.
+        </Text>
+      )}
+      {alert.assigned_to && (
+        <Text style={styles.text}>
+          Assigned to {alert.assigned_to === user?.email ? 'you' : alert.assigned_to}
+        </Text>
+      )}
+      {user?.role === 'manager' && alert.status === 'active' && <AssignAlert alert={alert} />}
       {alert.acknowledged_by && (
         <View>
           <Text style={styles.muted}>
@@ -62,5 +74,6 @@ const useStyles = makeStyles((colors) => ({
   },
   title: { fontSize: 17, fontWeight: '700', color: colors.ink },
   text: { fontSize: 15, color: colors.ink },
+  escalated: { fontSize: 14, fontWeight: '600', color: colors.status.critical.color },
   muted: { fontSize: 13, color: colors.muted },
 }));
