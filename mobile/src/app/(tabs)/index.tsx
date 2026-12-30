@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet } from 'react-native';
 
@@ -26,7 +27,9 @@ export default function MachinesScreen() {
           onRetry={machines.refetch}
         />
       }
-      renderItem={({ item }) => <MachineCard machine={item} onPress={() => {}} />}
+      renderItem={({ item }) => (
+        <MachineCard machine={item} onPress={() => router.push(`/machine/${item.id}`)} />
+      )}
     />
   );
 }
