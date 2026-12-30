@@ -4,7 +4,7 @@ import { AppState, Platform } from 'react-native';
 
 import { api } from '@/api/authorized';
 import { ApiError } from '@/api/client';
-import type { Machine, Range, ReadingPoint } from '@/api/types';
+import type { Alert, Machine, Range, ReadingPoint } from '@/api/types';
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
@@ -34,6 +34,7 @@ if (Platform.OS !== 'web') {
 
 export const keys = {
   machines: ['machines'] as const,
+  alerts: ['alerts'] as const,
   readings: (machineId: number, range: Range) => ['readings', machineId, range] as const,
 };
 
@@ -51,4 +52,8 @@ export function useReadings(machineId: number, range: Range) {
     queryKey: keys.readings(machineId, range),
     queryFn: () => api<ReadingPoint[]>(`/machines/${machineId}/readings?range=${range}`),
   });
+}
+
+export function useAlerts() {
+  return useQuery({ queryKey: keys.alerts, queryFn: () => api<Alert[]>('/alerts') });
 }
