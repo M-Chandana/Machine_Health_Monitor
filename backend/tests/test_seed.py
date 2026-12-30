@@ -15,6 +15,7 @@ def test_history_fills_charts_and_matches_the_alerts(app, client, headers):
             at_alert = Reading.query.filter_by(
                 machine_id=alert.machine_id, recorded_at=alert.created_at
             ).one()
+            assert alert.acknowledger.role == "operator"
             assert getattr(at_alert, alert.metric) > LIMITS[alert.metric][alert.severity]
     history = client.get("/machines/1/readings?range=24h", headers=headers()).json
     assert len(history) > 250
