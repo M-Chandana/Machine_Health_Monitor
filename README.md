@@ -128,13 +128,19 @@ An iPhone also needs a paid Apple Developer account.
 
 ## Deploy
 
-The app runs on Vercel and the server on Render, because the server needs a process that
-is always running for live updates, reminders and the simulator.
+### Demo page
 
-1. **Server:** in Render choose New > Blueprint and select this repository. Enter a
-   password for the demo accounts when asked. The settings are in `render.yaml`.
-2. **App:** in Vercel import this repository with `mobile` as the root directory. Set
-   `EXPO_PUBLIC_API_URL` to the Render address, such as `https://example.onrender.com`.
+Import this repository in Vercel with `mobile` as the root directory and deploy. The page
+shows the app inside a phone frame. It needs no server: `mobile/src/demo/` follows the same
+rules as the Flask server, but runs in the visitor's browser with simulated machines.
+Every visitor gets their own copy, which starts again when the page is reloaded.
+
+### With the real server
+
+1. In Render choose New > Blueprint and select this repository. Enter a password for the
+   demo accounts when asked. The settings are in `render.yaml`.
+2. In Vercel set `EXPO_PUBLIC_API_URL` to the Render address, such as
+   `https://example.onrender.com`, and deploy again. The page then uses that server.
 
 On Render's free plan the server sleeps after 15 minutes without visitors. The next visit
 takes about a minute, and the demo data starts again from the beginning.
