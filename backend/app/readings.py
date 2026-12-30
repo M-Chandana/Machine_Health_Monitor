@@ -8,7 +8,7 @@ from .errors import json_object
 from .extensions import db, socketio
 from .models import Machine, Reading
 from .permissions import sensor_key_required
-from .push import push_alert
+from .push import notify_alert
 from .timeutil import parse_iso, utcnow
 
 bp = Blueprint("readings", __name__)
@@ -65,5 +65,5 @@ def receive_reading():
         alert_body = alert.to_dict()
         socketio.emit("alert", alert_body)
         if alert.status == "active":
-            push_alert(alert_body)
+            notify_alert(alert_body)
     return body, 201

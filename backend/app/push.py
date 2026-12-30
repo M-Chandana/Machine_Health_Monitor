@@ -3,26 +3,10 @@ import requests
 from flask import current_app
 
 from .extensions import db, socketio
-from .models import Device
+from .models import Device, User
 
 EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 BATCH_SIZE = 100
-
-
-def build_messages(alert, tokens):
-    title = f"{alert['severity'].capitalize()}: {alert['machine_name']}"
-    body = f"{alert['metric'].capitalize()} is {alert['value']:g}"
-    return [
-        {
-            "to": token,
-            "title": title,
-            "body": body,
-            "priority": "high",
-            "channelId": "alerts",
-            "data": {"alertId": alert["id"], "machineId": alert["machine_id"]},
-        }
-        for token in tokens
-    ]
 
 
 def deliver(messages):
@@ -39,20 +23,44 @@ def deliver(messages):
     db.session.commit()
 
 
-def push_alert(alert):
-    """Notify every registered phone without delaying the sensor request."""
+def notify(title, body, data, role=None, user_id=None):
+    """Notify phones without delaying the request. Choose a role or user, or reach everyone."""
     if not current_app.config["PUSH_ENABLED"]:
         return
-    tokens = [device.push_token for device in Device.query]
-    if not tokens:
+    query = Device.query
+    if role:
+        query = query.join(User, User.id == Device.user_id).filter(User.role == role)
+    if user_id:
+        query = query.filter(Device.user_id == user_id)
+    messages = [
+        {
+            "to": device.push_token,
+            "title": title,
+            "body": body,
+            "priority": "high",
+            "channelId": "alerts",
+            "data": data,
+        }
+        for device in query
+    ]
+    if not messages:
         return
     app = current_app._get_current_object()
 
     def run():
         with app.app_context():
             try:
-                deliver(build_messages(alert, tokens))
+                deliver(messages)
             except (requests.RequestException, KeyError, ValueError):
                 app.logger.exception("Could not send push notifications")
 
     socketio.start_background_task(run)
+
+
+def notify_alert(alert, title=None, **recipients):
+    notify(
+        title or f"{alert['severity'].capitalize()}: {alert['machine_name']}",
+        f"{alert['metric'].capitalize()} reached {alert['value']:g}",
+        {"alertId": alert["id"], "machineId": alert["machine_id"]},
+        **recipients,
+    )
