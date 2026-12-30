@@ -5,10 +5,10 @@
 Help a plant team see which machine needs attention, why, and what has been done
 about it.
 
-- **Operator:** watches machines, acknowledges alerts and adds notes.
-- **Manager:** reviews alert history and trends.
+- **Operator:** watches machines, acknowledges alerts, adds notes and photos, does maintenance.
+- **Manager:** reviews history and trends, assigns alerts, sets limits, plans maintenance.
 
-Not included: controlling real machines, QR scanning, photos, fault prediction.
+Not included: controlling real machines, fault prediction.
 
 ## Approaches considered
 
@@ -36,7 +36,8 @@ A silent machine is never shown as normal.
 
 ## Alert rules
 
-Demo values only, not safety limits for real equipment.
+These are the defaults. A manager can set other limits for each machine. They are demo
+values, not safety limits for real equipment.
 
 | Measure | Warning above | Critical above |
 |---|---|---|
@@ -47,6 +48,15 @@ Demo values only, not safety limits for real equipment.
 - Raise an alert after 3 readings in a row above a limit.
 - Keep one open alert per machine and measure. Upgrade it if it becomes critical.
 - Close it after readings stay normal for 1 minute.
+- Tell managers once if an active alert is not acknowledged within 10 minutes.
+
+## Maintenance
+
+Each task repeats after a number of days. Completing it plans the next date from the
+day it was done. Operators are reminded once per due date, from the day before.
+
+A background check in the server handles reminders and late alerts every 15 seconds.
+It assumes a single server process.
 
 ## Roles
 
@@ -54,7 +64,9 @@ Demo values only, not safety limits for real equipment.
 |---|---|---|
 | View machines and alerts | Yes | Yes |
 | Acknowledge alerts and add notes | Yes | No |
-| View analytics | No | Yes |
+| Add photos and complete maintenance | Yes | No |
+| View analytics and export alerts | No | Yes |
+| Assign alerts, set limits, plan maintenance | No | Yes |
 
 The server enforces these rules. The app only hides what a role cannot use.
 
@@ -62,6 +74,7 @@ The server enforces these rules. The app only hides what a role cannot use.
 
 - Show cached data with an "Offline, last updated" banner.
 - Queue acknowledgements and notes, then send them on reconnect.
+- Photos, limits, assignments and maintenance need a connection.
 - The server keeps the first acknowledgement.
 - Refetch missed data when the live connection returns.
 

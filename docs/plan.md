@@ -8,6 +8,8 @@ One complete path first, extras after it. Tests go in with the feature they cove
 4. **Offline:** cache, banner, action queue, refetch on reconnect.
 5. **Analytics and settings.**
 6. **Push notifications:** last, because they need a development build.
+7. **Extras:** search, dark mode, export, limits per machine, assigning and escalation,
+   photos, maintenance, QR labels.
 
 ## Done when
 
