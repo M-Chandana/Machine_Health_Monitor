@@ -1,7 +1,13 @@
 from flask import Blueprint, abort
-from flask_jwt_extended import create_access_token, create_refresh_token
+from flask_jwt_extended import (
+    create_access_token,
+    create_refresh_token,
+    get_jwt_identity,
+    jwt_required,
+)
 
 from .errors import json_object
+from .extensions import db
 from .models import User
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -27,3 +33,12 @@ def login():
         "refresh_token": create_refresh_token(identity=str(user.id)),
         "user": user.to_dict(),
     }
+
+
+@bp.post("/refresh")
+@jwt_required(refresh=True)
+def refresh():
+    user = db.session.get(User, int(get_jwt_identity()))
+    if not user:
+        abort(401, description="This account no longer exists.")
+    return {"access_token": access_token_for(user)}
