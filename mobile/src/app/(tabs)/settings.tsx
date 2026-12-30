@@ -6,14 +6,22 @@ import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { PushSetting } from '@/components/PushSetting';
+import { Segments } from '@/components/Segments';
 import { useAcks } from '@/offline/AckProvider';
 import { space } from '@/theme';
-import { makeStyles } from '@/ThemeProvider';
+import { makeStyles, useTheme, type ThemeChoice } from '@/ThemeProvider';
+
+const themes: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'Phone' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 
 export default function SettingsScreen() {
   const styles = useStyles();
   const { user, signOut } = useAuth();
   const { pending } = useAcks();
+  const { choice, setChoice } = useTheme();
   const [leaving, setLeaving] = useState(false);
 
   const logOut = async () => {
@@ -31,6 +39,9 @@ export default function SettingsScreen() {
             : 'Manager: can review alerts and analytics'}
         </Text>
         <Text style={styles.muted}>Server: {API_URL}</Text>
+      </Card>
+      <Card title="Appearance">
+        <Segments options={themes} value={choice} onChange={setChoice} />
       </Card>
       <PushSetting />
       {pending.length > 0 && (
