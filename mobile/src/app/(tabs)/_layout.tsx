@@ -1,11 +1,21 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
+import { useEffect } from 'react';
 
 import { useAuth } from '@/auth/AuthContext';
+import { listenForPush } from '@/push';
 import { colors } from '@/theme';
 
 export default function TabLayout() {
   const { user } = useAuth();
+
+  useEffect(() => {
+    const listening = listenForPush(() => router.navigate('/alerts'));
+    return () => {
+      void listening.then((stop) => stop());
+    };
+  }, []);
+
   return (
     <Tabs
       screenOptions={{

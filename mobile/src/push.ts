@@ -57,3 +57,26 @@ export async function disablePush() {
   if (token) await api('/devices', { method: 'DELETE', body: { push_token: token } });
   await forgetPush();
 }
+
+/** Show alerts while the app is open, and report taps, including the one that opened the app. */
+export async function listenForPush(onOpen: () => void) {
+  if (!pushSupported) return () => {};
+  const Notifications = await loadNotifications();
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+  if (await Notifications.getLastNotificationResponseAsync()) {
+    await Notifications.clearLastNotificationResponseAsync();
+    onOpen();
+  }
+  const subscription = Notifications.addNotificationResponseReceivedListener(() => {
+    void Notifications.clearLastNotificationResponseAsync();
+    onOpen();
+  });
+  return () => subscription.remove();
+}
