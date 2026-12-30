@@ -1,8 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { LiveProvider } from '@/live/LiveProvider';
+import { startSaving } from '@/offline/cache';
 import { queryClient } from '@/queries';
 import { colors } from '@/theme';
 
@@ -29,6 +31,8 @@ function Navigator() {
 }
 
 export default function RootLayout() {
+  useEffect(() => startSaving(queryClient), []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
