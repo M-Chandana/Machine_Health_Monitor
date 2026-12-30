@@ -1,0 +1,41 @@
+import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+
+import { send } from '@/api/client';
+import type { Session, User } from '@/api/types';
+
+import * as session from './session';
+
+type Auth = {
+  user: User | null;
+  isLoading: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+};
+
+const AuthContext = createContext<Auth | null>(null);
+
+export function useAuth() {
+  const value = use(AuthContext);
+  if (!value) throw new Error('useAuth must be used inside AuthProvider');
+  return value;
+}
+
+export function AuthProvider({ children }: PropsWithChildren) {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = session.onChange((current) => setUser(current?.user ?? null));
+    session.restore().finally(() => setIsLoading(false));
+    return unsubscribe;
+  }, []);
+
+  const signIn = async (email: string, password: string) => {
+    const body = { email, password };
+    await session.set(await send<Session>('/auth/login', { method: 'POST', body }));
+  };
+
+  const signOut = () => session.set(null);
+
+  return <AuthContext value={{ user, isLoading, signIn, signOut }}>{children}</AuthContext>;
+}
