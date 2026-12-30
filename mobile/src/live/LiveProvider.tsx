@@ -1,0 +1,53 @@
+import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
+import { io } from 'socket.io-client';
+
+import { refreshAccessToken } from '@/api/authorized';
+import { API_URL } from '@/api/config';
+import { useAuth } from '@/auth/AuthContext';
+import * as session from '@/auth/session';
+import { queryClient } from '@/queries';
+
+const RETRY_MS = 5_000;
+
+const LiveContext = createContext({ connected: true });
+
+export const useLive = () => use(LiveContext);
+
+export function LiveProvider({ children }: PropsWithChildren) {
+  const userId = useAuth().user?.id;
+  const [connected, setConnected] = useState(true);
+
+  useEffect(() => {
+    if (!userId) return;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let closed = false;
+    const socket = io(API_URL, {
+      transports: ['websocket'],
+      reconnectionDelayMax: RETRY_MS,
+      auth: (send) => send({ token: session.get()?.access_token }),
+    });
+
+    socket.on('connect', () => {
+      setConnected(true);
+      // Fetch whatever was missed while the connection was down.
+      queryClient.invalidateQueries();
+    });
+    socket.on('disconnect', () => setConnected(false));
+    socket.on('connect_error', async () => {
+      setConnected(false);
+      // An active socket retries by itself. Otherwise the server refused the token.
+      if (socket.active) return;
+      await refreshAccessToken().catch(() => undefined);
+      if (!closed) retry = setTimeout(() => socket.connect(), RETRY_MS);
+    });
+
+    return () => {
+      closed = true;
+      clearTimeout(retry);
+      socket.disconnect();
+      setConnected(true);
+    };
+  }, [userId]);
+
+  return <LiveContext value={{ connected }}>{children}</LiveContext>;
+}
