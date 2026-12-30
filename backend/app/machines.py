@@ -29,10 +29,11 @@ def machine_status(latest, severities, now):
 
 
 def machines_with_latest_reading():
+    newest = db.aliased(Reading)
     latest_id = (
-        db.select(Reading.id)
-        .where(Reading.machine_id == Machine.id)
-        .order_by(Reading.recorded_at.desc())
+        db.select(newest.id)
+        .where(newest.machine_id == Machine.id)
+        .order_by(newest.recorded_at.desc())
         .limit(1)
         .scalar_subquery()
     )
