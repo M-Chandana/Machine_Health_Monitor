@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from flask import Blueprint, abort
 
+from .alert_rules import evaluate
 from .errors import json_object
 from .extensions import db
 from .models import Machine, Reading
@@ -54,5 +55,7 @@ def parse_reading(body):
 def receive_reading():
     reading = parse_reading(json_object())
     db.session.add(reading)
+    db.session.flush()
+    evaluate(reading, db.session)
     db.session.commit()
     return reading.to_dict(), 201
