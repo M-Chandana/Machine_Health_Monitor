@@ -42,7 +42,7 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web",
+    "web": "setup-skia-web public && expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src && prettier --check src",
     "format": "prettier --write src",
