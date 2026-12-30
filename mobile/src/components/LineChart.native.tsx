@@ -12,11 +12,17 @@ export type LineChartProps = {
   critical: number;
 };
 
+/** Fixed places along the time axis, so labels never overlap or get cut off. */
+const LABEL_POSITIONS = [0.1, 0.5, 0.9];
+
 export function LineChart({ points, warning, critical }: LineChartProps) {
   const font = useFont(Inter_500Medium, 11);
   const values = points.flatMap((point) => point.value ?? []);
   // Always show the warning limit, so the distance to it is visible.
   const domain: [number, number] = [Math.min(...values) * 0.9, Math.max(...values, warning) * 1.05];
+
+  const first = points[0].time;
+  const span = points[points.length - 1].time - first;
 
   return (
     <CartesianChart
@@ -26,7 +32,7 @@ export function LineChart({ points, warning, critical }: LineChartProps) {
       domain={{ y: domain }}
       xAxis={{
         font,
-        tickCount: 4,
+        tickValues: LABEL_POSITIONS.map((position) => first + position * span),
         labelColor: colors.muted,
         lineWidth: 0,
         formatXLabel: (time) => formatTime(time),
