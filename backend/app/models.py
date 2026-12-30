@@ -82,6 +82,7 @@ class Alert(db.Model):
     acknowledged_at = db.Column(db.DateTime)
     note = db.Column(db.String(500))
     assigned_to = db.Column(db.ForeignKey("users.id"))
+    escalated_at = db.Column(db.DateTime)
 
     machine = db.relationship(Machine, lazy="joined")
     acknowledger = db.relationship(User, lazy="joined", foreign_keys=[acknowledged_by])
@@ -102,6 +103,7 @@ class Alert(db.Model):
             "acknowledged_at": to_iso(self.acknowledged_at),
             "note": self.note,
             "assigned_to": self.assignee.email if self.assignee else None,
+            "escalated_at": to_iso(self.escalated_at),
         }
 
 

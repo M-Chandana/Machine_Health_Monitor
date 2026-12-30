@@ -20,6 +20,7 @@ def load_config():
         "JWT_REFRESH_TOKEN_EXPIRES": timedelta(days=30),
         "SENSOR_API_KEY": os.getenv("SENSOR_API_KEY"),
         "PUSH_ENABLED": os.getenv("PUSH_ENABLED", "false").lower() == "true",
+        "ESCALATE_AFTER": timedelta(minutes=float(os.getenv("ESCALATE_AFTER_MINUTES", "10"))),
         "CORS_ORIGINS": os.getenv("CORS_ORIGINS", "http://localhost:8081").split(","),
     }
 
