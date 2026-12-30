@@ -1,6 +1,6 @@
 from flask import Flask
 
-from . import health
+from . import health, models  # noqa: F401
 from .config import load_config, require_secrets
 from .extensions import db
 
