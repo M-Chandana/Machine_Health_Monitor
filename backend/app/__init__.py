@@ -1,6 +1,6 @@
 from flask import Flask
 
-from . import health, models  # noqa: F401
+from . import health, models, seed  # noqa: F401
 from .config import load_config, require_secrets
 from .extensions import db
 
@@ -14,6 +14,8 @@ def create_app(overrides=None):
     db.init_app(app)
 
     app.register_blueprint(health.bp)
+
+    seed.register(app)
 
     with app.app_context():
         db.create_all()
