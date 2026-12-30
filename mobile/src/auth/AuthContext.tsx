@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useState, type PropsWithChildren } from 
 
 import { send } from '@/api/client';
 import type { Session, User } from '@/api/types';
-import { restoreSaved } from '@/offline/cache';
+import { clearSaved, restoreSaved } from '@/offline/cache';
 import { queryClient } from '@/queries';
 
 import * as session from './session';
@@ -27,7 +27,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = session.onChange((current) => setUser(current?.user ?? null));
+    const unsubscribe = session.onChange((current) => {
+      setUser(current?.user ?? null);
+      // Covers logout and a rejected refresh token. The next user must not see old data.
+      if (!current) void clearSaved(queryClient);
+    });
     const start = async () => {
       await restoreSaved(queryClient);
       await session.restore();
