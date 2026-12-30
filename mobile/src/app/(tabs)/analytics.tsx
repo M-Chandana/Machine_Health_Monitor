@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AlertCounts } from '@/components/AlertCounts';
 import { Card } from '@/components/Card';
 import { Message } from '@/components/Message';
 import { OfflineBanner } from '@/components/OfflineBanner';
@@ -23,7 +24,7 @@ export default function AnalyticsScreen() {
       />
     );
   }
-  const { daily, days } = summary.data;
+  const { daily, days, alerts_per_machine, unacknowledged } = summary.data;
 
   return (
     <>
@@ -32,6 +33,14 @@ export default function AnalyticsScreen() {
         <Text style={styles.muted}>
           All machines, last {days} days. Each day runs from midnight to midnight UTC.
         </Text>
+        <Card title="Alerts per machine">
+          <Text style={styles.muted}>
+            {unacknowledged === 0
+              ? 'Every active alert has been acknowledged.'
+              : `Active alerts nobody has acknowledged: ${unacknowledged}`}
+          </Text>
+          <AlertCounts machines={alerts_per_machine} />
+        </Card>
         {metricNames.map((metric) => (
           <Card key={metric} title={metrics[metric].label}>
             <View style={styles.row}>
