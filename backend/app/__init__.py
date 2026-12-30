@@ -15,7 +15,9 @@ def create_app(overrides=None):
     db.init_app(app)
     jwt.init_app(app)
     CORS(app, origins=app.config["CORS_ORIGINS"])
-    socketio.init_app(app, cors_allowed_origins=app.config["CORS_ORIGINS"])
+    # Phones send the server's own address as origin. Sockets are protected by the
+    # access token, not by cookies, so the origin does not need to be checked.
+    socketio.init_app(app, cors_allowed_origins="*")
 
     errors.register(app)
     app.register_blueprint(health.bp)

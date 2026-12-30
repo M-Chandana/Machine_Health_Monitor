@@ -34,3 +34,10 @@ def test_readings_and_alerts_are_sent_live(connect, login, send, client, headers
 
     client.post(f"/alerts/{alerts[0]['id']}/ack", headers=headers())
     assert events(socket, "alert")[0]["acknowledged_by"] == "operator@example.com"
+
+
+def test_phones_can_connect_with_the_server_as_origin(client):
+    response = client.get(
+        "/socket.io/?EIO=4&transport=polling", headers={"Origin": "http://192.168.1.5:5000"}
+    )
+    assert response.status_code == 200
