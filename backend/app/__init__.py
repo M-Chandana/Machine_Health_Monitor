@@ -9,6 +9,7 @@ from . import (  # noqa: F401
     errors,
     export,
     health,
+    labels,
     machines,
     maintenance,
     models,
@@ -48,6 +49,7 @@ def create_app(overrides=None):
     app.register_blueprint(readings.bp)
 
     seed.register(app)
+    labels.register(app)
 
     with app.app_context():
         db.create_all()
