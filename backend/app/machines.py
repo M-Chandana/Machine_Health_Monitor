@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from flask import Blueprint
+from flask import Blueprint, abort
 from flask_jwt_extended import jwt_required
 
 from .extensions import db
@@ -50,3 +50,14 @@ def list_machines():
         }
         for machine, reading in machines_with_latest_reading()
     ]
+
+
+@bp.get("/<int:machine_id>/readings")
+@jwt_required()
+def reading_history(machine_id):
+    if not db.session.get(Machine, machine_id):
+        abort(404, description="Machine not found.")
+    readings = Reading.query.filter(
+        Reading.machine_id == machine_id, Reading.recorded_at >= utcnow() - timedelta(hours=1)
+    ).order_by(Reading.recorded_at)
+    return [reading.to_dict() for reading in readings]
