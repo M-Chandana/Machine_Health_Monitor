@@ -2,6 +2,7 @@ from datetime import timedelta
 
 import pytest
 
+from app.maintenance import remind_due
 from app.timeutil import utcnow
 
 
@@ -53,3 +54,18 @@ def test_roles(client, headers, add):
 )
 def test_bad_tasks_are_rejected(add, bad):
     assert add(**bad).status_code == 400
+
+
+def test_reminder_is_sent_once_for_each_due_date(app, client, headers, add):
+    today = utcnow().date()
+    task = add(due_on=(today + timedelta(days=1)).isoformat()).json
+    add(title="Far away")
+    with app.app_context():
+        assert remind_due() == [task["id"]]
+        assert remind_due() == []
+    client.post(
+        f"/maintenance/{task['id']}/done", json={"due_on": task["due_on"]}, headers=headers()
+    )
+    with app.app_context():
+        assert remind_due() == []
+        assert task["id"] in remind_due(today + timedelta(days=29))

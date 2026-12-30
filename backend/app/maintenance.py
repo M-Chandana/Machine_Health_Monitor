@@ -7,10 +7,12 @@ from .errors import json_object
 from .extensions import db
 from .models import Machine, MaintenanceTask
 from .permissions import role_required
+from .push import notify
 from .timeutil import utcnow
 
 bp = Blueprint("maintenance", __name__, url_prefix="/maintenance")
 
+REMIND_BEFORE = timedelta(days=1)
 MAX_INTERVAL_DAYS = 730
 MAX_TITLE_LENGTH = 120
 
@@ -92,3 +94,22 @@ def complete_task(task_id):
         abort(409, description="This was already marked as done.")
     db.session.refresh(task)
     return task.to_dict()
+
+
+def remind_due(today=None):
+    """Notify operators from the day before a task is due. Each due date only once."""
+    today = today or utcnow().date()
+    tasks = MaintenanceTask.query.filter(
+        MaintenanceTask.due_on <= today + REMIND_BEFORE,
+        db.or_(
+            MaintenanceTask.reminded_for.is_(None),
+            MaintenanceTask.reminded_for != MaintenanceTask.due_on,
+        ),
+    ).all()
+    for task in tasks:
+        task.reminded_for = task.due_on
+        db.session.commit()
+        when = "overdue" if task.due_on < today else f"due {task.due_on:%d %b}"
+        data = {"maintenanceId": task.id}
+        notify(f"Maintenance {when}", f"{task.machine.name}: {task.title}", data, role="operator")
+    return [task.id for task in tasks]
