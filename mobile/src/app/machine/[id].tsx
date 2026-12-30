@@ -1,9 +1,11 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 
 import type { Range } from '@/api/types';
+import { useAuth } from '@/auth/AuthContext';
 import { AlertCard } from '@/components/AlertCard';
+import { Button } from '@/components/Button';
 import { CurrentValues } from '@/components/CurrentValues';
 import { Message } from '@/components/Message';
 import { MetricChart } from '@/components/MetricChart';
@@ -18,6 +20,7 @@ import { makeStyles } from '@/ThemeProvider';
 export default function MachineScreen() {
   const styles = useStyles();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
+  const { user } = useAuth();
   const [range, setRange] = useState<Range>('15m');
   const machines = useMachines();
   const readings = useReadings(id, range);
@@ -65,6 +68,13 @@ export default function MachineScreen() {
             error={readings.error}
             empty="No readings in this period."
             onRetry={readings.refetch}
+          />
+        )}
+        {user?.role === 'manager' && (
+          <Button
+            label="Change limits"
+            variant="outline"
+            onPress={() => router.push(`/limits/${id}`)}
           />
         )}
       </ScrollView>
