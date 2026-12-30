@@ -44,6 +44,15 @@ export default function TabLayout() {
           }}
         />
       </Tabs.Protected>
+      <Tabs.Screen
+        name="settings"
+        options={{
+          title: 'Settings',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialCommunityIcons name="cog-outline" color={color as string} size={size} />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
