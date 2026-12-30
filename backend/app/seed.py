@@ -1,7 +1,7 @@
 import click
 
 from .extensions import db
-from .models import Machine
+from .models import Machine, User
 
 MACHINES = [
     ("CNC Mill 1", "Hall A"),
@@ -23,8 +23,21 @@ def seed_machines():
     return True
 
 
+def seed_users(password):
+    if User.query.count():
+        return False
+    for role in ("operator", "manager"):
+        user = User(email=f"{role}@example.com", role=role)
+        user.set_password(password)
+        db.session.add(user)
+    db.session.commit()
+    return True
+
+
 def register(app):
     @app.cli.command("seed")
-    def seed():
+    @click.option("--password", default="demo1234", help="Password for the demo users.")
+    def seed(password):
         """Fill an empty database with demo data."""
         click.echo("Machines added" if seed_machines() else "Machines already exist")
+        click.echo("Users added" if seed_users(password) else "Users already exist")
