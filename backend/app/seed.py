@@ -4,7 +4,7 @@ from datetime import timedelta
 import click
 
 from .extensions import db
-from .models import Alert, Machine, Reading, User
+from .models import Alert, Machine, MaintenanceTask, Reading, User
 from .timeutil import utcnow
 
 MACHINES = [
@@ -16,6 +16,22 @@ MACHINES = [
     ("Conveyor Motor", "Hall B"),
     ("Packaging Unit", "Hall B"),
     ("Injection Moulder", "Hall C"),
+]
+
+DEMO_USERS = [
+    ("operator@example.com", "operator"),
+    ("manager@example.com", "manager"),
+    ("operator2@example.com", "operator"),
+]
+MAINTENANCE = [
+    ("Change coolant", 90, 21),
+    ("Check spindle bearings", 60, 9),
+    ("Replace hydraulic oil", 180, -2),
+    ("Clean air filter", 14, 0),
+    ("Inspect pump seals", 30, 3),
+    ("Check belt tension", 30, 12),
+    ("Lubricate guide rails", 14, 6),
+    ("Clean mould surfaces", 7, 1),
 ]
 
 HISTORY = timedelta(days=7)
@@ -44,12 +60,31 @@ def seed_machines():
 
 
 def seed_users(password):
-    if User.query.count():
+    existing = {email for (email,) in db.session.query(User.email)}
+    added = 0
+    for email, role in DEMO_USERS:
+        if email not in existing:
+            user = User(email=email, role=role)
+            user.set_password(password)
+            db.session.add(user)
+            added += 1
+    db.session.commit()
+    return added > 0
+
+
+def seed_maintenance():
+    """Plan demo tasks, including one overdue and one due today."""
+    if MaintenanceTask.query.first():
         return False
-    for role in ("operator", "manager"):
-        user = User(email=f"{role}@example.com", role=role)
-        user.set_password(password)
-        db.session.add(user)
+    today = utcnow().date()
+    machines = Machine.query.order_by(Machine.id).all()
+    for machine, (title, interval, due_in) in zip(machines, MAINTENANCE):
+        due_on = today + timedelta(days=due_in)
+        db.session.add(
+            MaintenanceTask(
+                machine_id=machine.id, title=title, interval_days=interval, due_on=due_on
+            )
+        )
     db.session.commit()
     return True
 
@@ -111,4 +146,5 @@ def register(app):
         """Fill an empty database with demo data."""
         click.echo("Machines added" if seed_machines() else "Machines already exist")
         click.echo("Users added" if seed_users(password) else "Users already exist")
+        click.echo("Maintenance added" if seed_maintenance() else "Maintenance already exists")
         click.echo("History added" if seed_history() else "Readings already exist")

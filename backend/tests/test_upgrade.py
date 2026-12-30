@@ -11,4 +11,4 @@ def test_an_older_database_gets_new_columns_and_keeps_its_data(app):
         add_missing_columns()
         columns = {column["name"] for column in db.inspect(db.engine).get_columns("alerts")}
         assert "note" in columns
-        assert User.query.count() == 2
+        assert User.query.count() == 3

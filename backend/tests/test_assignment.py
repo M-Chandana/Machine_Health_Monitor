@@ -1,6 +1,8 @@
 def test_manager_assigns_and_removes_an_operator(client, headers, alert_id):
     manager = headers("manager")
-    operator = client.get("/auth/operators", headers=manager).json[0]
+    operators = client.get("/auth/operators", headers=manager).json
+    assert {user["role"] for user in operators} == {"operator"}
+    operator = next(user for user in operators if user["email"] == "operator@example.com")
     url = f"/alerts/{alert_id}/assignee"
     assigned = client.put(url, json={"user_id": operator["id"]}, headers=manager).json
     assert assigned["assigned_to"] == "operator@example.com"

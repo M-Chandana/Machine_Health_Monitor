@@ -2,7 +2,7 @@ import random
 
 from app.limits import DEFAULT_LIMITS
 from app.models import Alert, Reading
-from app.seed import seed_history
+from app.seed import seed_history, seed_maintenance, seed_users
 
 
 def test_history_fills_charts_and_matches_the_alerts(app, client, headers):
@@ -21,3 +21,10 @@ def test_history_fills_charts_and_matches_the_alerts(app, client, headers):
     assert len(history) > 250
     summary = client.get("/analytics/summary", headers=headers("manager")).json
     assert len(summary["daily"]) == 7
+
+
+def test_seeding_again_adds_only_what_is_missing(app):
+    with app.app_context():
+        assert not seed_users("demo1234")
+        assert seed_maintenance()
+        assert not seed_maintenance()
