@@ -4,7 +4,7 @@ from flask import Blueprint, abort, request
 
 from .downsample import METRICS
 from .extensions import db
-from .models import Machine, Reading
+from .models import Alert, Machine, Reading
 from .permissions import role_required
 from .timeutil import utcnow
 
@@ -33,6 +33,22 @@ def daily_figures(since, machine_id):
     return result
 
 
+def alerts_per_machine(since):
+    in_period = db.and_(Alert.machine_id == Machine.id, Alert.created_at >= since)
+    critical = db.func.sum(db.case((Alert.severity == "critical", 1), else_=0))
+    total = db.func.count(Alert.id)
+    query = (
+        db.select(Machine.id, Machine.name, total, critical)
+        .outerjoin(Alert, in_period)
+        .group_by(Machine.id, Machine.name)
+        .order_by(total.desc(), Machine.name)
+    )
+    return [
+        {"machine_id": row[0], "machine_name": row[1], "total": row[2], "critical": row[3]}
+        for row in db.session.execute(query)
+    ]
+
+
 @bp.get("/summary")
 @role_required("manager")
 def summary():
@@ -46,4 +62,9 @@ def summary():
 
     midnight = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
     since = midnight - timedelta(days=days - 1)
-    return {"days": days, "daily": daily_figures(since, machine_id)}
+    return {
+        "days": days,
+        "daily": daily_figures(since, machine_id),
+        "alerts_per_machine": alerts_per_machine(since),
+        "unacknowledged": Alert.query.filter_by(status="active", acknowledged_by=None).count(),
+    }
