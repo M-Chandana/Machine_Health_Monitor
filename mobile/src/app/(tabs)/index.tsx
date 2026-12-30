@@ -6,12 +6,15 @@ import { Message } from '@/components/Message';
 import { useMachines } from '@/queries';
 import { sortByUrgency } from '@/sortMachines';
 import { space } from '@/theme';
+import { usePullToRefresh } from '@/usePullToRefresh';
 
 export default function MachinesScreen() {
   const machines = useMachines();
   const sorted = useMemo(() => sortByUrgency(machines.data ?? []), [machines.data]);
+  const pull = usePullToRefresh(machines.refetch);
   return (
     <FlatList
+      {...pull}
       contentContainerStyle={styles.list}
       data={sorted}
       keyExtractor={(machine) => String(machine.id)}
