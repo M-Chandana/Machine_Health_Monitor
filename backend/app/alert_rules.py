@@ -1,7 +1,10 @@
 """Alert rules. Limits are demo values, not safety limits for real equipment."""
+from datetime import timedelta
+
 from .models import Alert, Reading
 
 READINGS_TO_ALERT = 3
+NORMAL_TIME_TO_CLOSE = timedelta(minutes=1)
 
 LIMITS = {
     "temperature": {"warning": 75, "critical": 90},
@@ -28,6 +31,20 @@ def sustained_level(metric, readings):
     return "warning" if "warning" in levels else "critical"
 
 
+def normal_since(metric, machine_id):
+    """Return when the current run of normal readings started, or None."""
+    in_order = Reading.query.filter_by(machine_id=machine_id)
+    last_high = (
+        in_order.filter(getattr(Reading, metric) > LIMITS[metric]["warning"])
+        .order_by(Reading.recorded_at.desc())
+        .first()
+    )
+    if last_high:
+        in_order = in_order.filter(Reading.recorded_at > last_high.recorded_at)
+    first_normal = in_order.order_by(Reading.recorded_at).first()
+    return first_normal.recorded_at if first_normal else None
+
+
 def evaluate(reading, session):
     """Apply the rules to a newly saved reading and return the alerts that changed."""
     recent = (
@@ -49,6 +66,12 @@ def evaluate(reading, session):
                 alert.severity = "critical"
                 alert.value = getattr(reading, metric)
                 changed.append(alert)
+            elif level(metric, getattr(reading, metric)) is None:
+                since = normal_since(metric, reading.machine_id)
+                if since and reading.recorded_at - since >= NORMAL_TIME_TO_CLOSE:
+                    alert.status = "resolved"
+                    alert.resolved_at = reading.recorded_at
+                    changed.append(alert)
         elif severity:
             alert = Alert(
                 machine_id=reading.machine_id,
