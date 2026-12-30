@@ -29,6 +29,10 @@ class SimulatedMachine:
         if self.spike is None and self.rng.random() < self.spike_chance:
             self.start_spike(self.rng.choice(list(NORMAL)), self.rng.choice(list(SPIKES)))
 
+        if self.spike and self.spike["steps"] == 0:
+            self.values[self.spike["metric"]] = self.base[self.spike["metric"]]
+            self.spike = None
+
         for metric, base in self.base.items():
             drift = (base - self.values[metric]) * PULL_TO_NORMAL
             self.values[metric] += drift + self.rng.gauss(0, JITTER[metric])
@@ -36,9 +40,6 @@ class SimulatedMachine:
             metric = self.spike["metric"]
             self.values[metric] = self.spike["target"] + self.rng.gauss(0, JITTER[metric])
             self.spike["steps"] -= 1
-            if self.spike["steps"] == 0:
-                self.spike = None
-                self.values[metric] = self.base[metric]
         return {
             "machine_id": self.machine_id,
             **{metric: round(max(value, 0), 2) for metric, value in self.values.items()},
