@@ -4,8 +4,11 @@ from flask import Blueprint, abort, request
 from flask_jwt_extended import jwt_required
 
 from .downsample import average_into_buckets
+from .errors import json_object
 from .extensions import db
+from .limits import DEFAULT_LIMITS, all_custom_limits, limits_for, parse_limits, save_limits
 from .models import Alert, Machine, Reading
+from .permissions import role_required
 from .timeutil import utcnow
 
 bp = Blueprint("machines", __name__, url_prefix="/machines")
@@ -48,12 +51,14 @@ def list_machines():
     open_severities = {}
     for alert in Alert.query.filter_by(status="active"):
         open_severities.setdefault(alert.machine_id, set()).add(alert.severity)
+    custom_limits = all_custom_limits()
     return [
         {
             "id": machine.id,
             "name": machine.name,
             "location": machine.location,
             "status": machine_status(reading, open_severities.get(machine.id, set()), now),
+            "limits": {**DEFAULT_LIMITS, **custom_limits.get(machine.id, {})},
             "latest": reading.to_dict() if reading else None,
         }
         for machine, reading in machines_with_latest_reading()
@@ -75,3 +80,16 @@ def reading_history(machine_id):
         .order_by(Reading.recorded_at)
     )
     return average_into_buckets(rows, start, span, MAX_CHART_POINTS)
+
+
+@bp.put("/<int:machine_id>/limits")
+@role_required("manager")
+def change_limits(machine_id):
+    if not db.session.get(Machine, machine_id):
+        abort(404, description="Machine not found.")
+    try:
+        limits = parse_limits(json_object())
+    except ValueError as error:
+        abort(400, description=str(error))
+    save_limits(machine_id, limits)
+    return limits_for(machine_id)
