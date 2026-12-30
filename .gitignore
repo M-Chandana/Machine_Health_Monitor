@@ -26,3 +26,7 @@ google-services.json
 .idea/
 *.log
 .DS_Store
+
+# Uploaded photos and printed labels
+/backend/uploads/
+/backend/labels.html

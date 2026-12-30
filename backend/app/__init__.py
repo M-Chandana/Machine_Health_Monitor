@@ -4,6 +4,7 @@ from flask_cors import CORS
 from . import alerts, analytics, auth, devices, errors, health, machines, models, readings, seed, sockets  # noqa: F401
 from .config import load_config, require_secrets
 from .extensions import db, jwt, socketio
+from .upgrade import add_missing_columns
 
 
 def create_app(overrides=None):
@@ -32,4 +33,5 @@ def create_app(overrides=None):
 
     with app.app_context():
         db.create_all()
+        add_missing_columns()
     return app
