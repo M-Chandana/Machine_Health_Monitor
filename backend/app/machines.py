@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from flask import Blueprint, abort
+from flask import Blueprint, abort, request
 from flask_jwt_extended import jwt_required
 
 from .extensions import db
@@ -9,6 +9,11 @@ from .timeutil import utcnow
 
 bp = Blueprint("machines", __name__, url_prefix="/machines")
 
+RANGES = {
+    "15m": timedelta(minutes=15),
+    "1h": timedelta(hours=1),
+    "24h": timedelta(hours=24),
+}
 SILENT_AFTER = timedelta(seconds=30)
 
 
@@ -55,9 +60,12 @@ def list_machines():
 @bp.get("/<int:machine_id>/readings")
 @jwt_required()
 def reading_history(machine_id):
+    span = RANGES.get(request.args.get("range", "1h"))
+    if not span:
+        abort(400, description=f"range must be one of: {', '.join(RANGES)}.")
     if not db.session.get(Machine, machine_id):
         abort(404, description="Machine not found.")
     readings = Reading.query.filter(
-        Reading.machine_id == machine_id, Reading.recorded_at >= utcnow() - timedelta(hours=1)
+        Reading.machine_id == machine_id, Reading.recorded_at >= utcnow() - span
     ).order_by(Reading.recorded_at)
     return [reading.to_dict() for reading in readings]
