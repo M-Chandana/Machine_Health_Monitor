@@ -26,3 +26,31 @@ def app(tmp_path):
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+
+@pytest.fixture(autouse=True)
+def demo_data(app):
+    from app.seed import seed_machines, seed_users
+
+    with app.app_context():
+        seed_machines()
+        seed_users("demo1234")
+
+
+@pytest.fixture
+def login(client):
+    def _login(role="operator"):
+        response = client.post(
+            "/auth/login", json={"email": f"{role}@example.com", "password": "demo1234"}
+        )
+        return response.json
+
+    return _login
+
+
+@pytest.fixture
+def headers(login):
+    def _headers(role="operator"):
+        return {"Authorization": f"Bearer {login(role)['access_token']}"}
+
+    return _headers
