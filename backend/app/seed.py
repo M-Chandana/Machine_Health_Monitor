@@ -36,6 +36,9 @@ MAINTENANCE = [
 
 HISTORY = timedelta(days=7)
 HISTORY_STEP = timedelta(minutes=2)
+# The last hour is denser. Next to live readings, a slow pace would look like silence.
+RECENT = timedelta(hours=1)
+RECENT_STEP = timedelta(seconds=20)
 SPIKE_READINGS = 6
 NORMAL = {"temperature": (60, 2.5), "pressure": (6, 0.3), "vibration": (2, 0.3)}
 SPIKES = {
@@ -89,9 +92,15 @@ def seed_maintenance():
     return True
 
 
+def normal_values(rng):
+    return {
+        metric: round(rng.gauss(mean, spread), 2) for metric, (mean, spread) in NORMAL.items()
+    }
+
+
 def machine_history(machine_id, now, rng, operator_id):
     """Build past readings with a few spikes, and one closed alert for each spike."""
-    count = HISTORY // HISTORY_STEP
+    count = (HISTORY - RECENT) // HISTORY_STEP
     readings, alerts = [], []
     # Later machines spike more often, so the analytics screen has something to compare.
     chance = 0.0004 * machine_id
@@ -114,12 +123,14 @@ def machine_history(machine_id, now, rng, operator_id):
                     "note": NOTES[spike[0]],
                 }
             )
-        values = {metric: rng.gauss(mean, spread) for metric, (mean, spread) in NORMAL.items()}
+        values = normal_values(rng)
         if remaining:
             values[spike[0]] = SPIKES[spike]
             remaining -= 1
-        rounded = {metric: round(value, 2) for metric, value in values.items()}
-        readings.append({"machine_id": machine_id, "recorded_at": time, **rounded})
+        readings.append({"machine_id": machine_id, "recorded_at": time, **values})
+    for index in range(RECENT // RECENT_STEP + 1):
+        time = now - RECENT + index * RECENT_STEP
+        readings.append({"machine_id": machine_id, "recorded_at": time, **normal_values(rng)})
     return readings, alerts
 
 
