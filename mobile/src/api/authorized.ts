@@ -1,6 +1,6 @@
 import * as session from '@/auth/session';
 
-import { ApiError, send, type RequestOptions } from './client';
+import { ApiError, send, sendForText, type RequestOptions } from './client';
 
 let refreshing: Promise<string> | null = null;
 
@@ -31,13 +31,21 @@ async function refresh() {
   }
 }
 
+type AuthorizedOptions = Omit<RequestOptions, 'token'>;
+
 /** Send a request as the signed-in user, and renew an expired token once. */
-export async function api<T>(path: string, options: Omit<RequestOptions, 'token'> = {}) {
+async function withToken<T>(request: (token?: string) => Promise<T>) {
   const token = session.get()?.access_token;
   try {
-    return await send<T>(path, { ...options, token });
+    return await request(token);
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401 || !token) throw error;
-    return send<T>(path, { ...options, token: await refreshAccessToken() });
+    return request(await refreshAccessToken());
   }
 }
+
+export const api = <T>(path: string, options: AuthorizedOptions = {}) =>
+  withToken((token) => send<T>(path, { ...options, token }));
+
+export const apiText = (path: string, options: AuthorizedOptions = {}) =>
+  withToken((token) => sendForText(path, { ...options, token }));

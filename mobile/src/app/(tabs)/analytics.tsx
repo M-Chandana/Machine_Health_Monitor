@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 
 import { AlertCounts } from '@/components/AlertCounts';
 import { Card } from '@/components/Card';
+import { ExportButton } from '@/components/ExportButton';
 import { Message } from '@/components/Message';
 import { OfflineBanner } from '@/components/OfflineBanner';
 import { Segments } from '@/components/Segments';
@@ -56,6 +57,7 @@ export default function AnalyticsScreen() {
               : `Active alerts nobody has acknowledged: ${unacknowledged}`}
           </Text>
           <AlertCounts machines={alerts_per_machine} />
+          <ExportButton days={days} />
         </Card>
         {metricNames.map((metric) => (
           <Card key={metric} title={metrics[metric].label}>
