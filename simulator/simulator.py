@@ -17,6 +17,9 @@ def parse_args():
     parser.add_argument("--url", default="http://localhost:5000")
     parser.add_argument("--machines", type=int, default=8, help="how many machines to simulate")
     parser.add_argument("--interval", type=float, default=2, help="seconds between readings")
+    parser.add_argument(
+        "--spike-chance", type=float, default=0.002, help="chance of a spike per reading"
+    )
     return parser.parse_args()
 
 
@@ -24,7 +27,9 @@ def main():
     args = parse_args()
     session = requests.Session()
     session.headers["X-API-Key"] = os.environ["SENSOR_API_KEY"]
-    machines = [SimulatedMachine(number) for number in range(1, args.machines + 1)]
+    machines = [
+        SimulatedMachine(number, args.spike_chance) for number in range(1, args.machines + 1)
+    ]
     print(f"Sending readings for {len(machines)} machines to {args.url}. Press Ctrl+C to stop.")
 
     while True:
