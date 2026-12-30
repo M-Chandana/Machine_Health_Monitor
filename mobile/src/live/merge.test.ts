@@ -17,6 +17,11 @@ const machine = (id: number, status: Machine['status']): Machine => ({
   status,
   name: `M${id}`,
   location: 'Hall',
+  limits: {
+    temperature: { warning: 75, critical: 90 },
+    pressure: { warning: 8, critical: 10 },
+    vibration: { warning: 4.5, critical: 7 },
+  },
   latest: null,
 });
 

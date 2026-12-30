@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Text, View } from 'react-native';
 
-import type { Metric, Range, ReadingPoint } from '@/api/types';
+import type { Limits, Metric, Range, ReadingPoint } from '@/api/types';
 import { toChartPoints } from '@/chartPoints';
 import { formatValue, metrics } from '@/format';
 import { radius, space } from '@/theme';
@@ -15,11 +15,12 @@ const averages: Partial<Record<Range, string>> = {
   '24h': 'Average of every 5 minutes',
 };
 
-type Props = { metric: Metric; range: Range; readings: ReadingPoint[] };
+type Props = { metric: Metric; range: Range; readings: ReadingPoint[]; limits: Limits };
 
-export function MetricChart({ metric, range, readings }: Props) {
+export function MetricChart({ metric, range, readings, limits }: Props) {
   const styles = useStyles();
-  const { label, warning, critical } = metrics[metric];
+  const { label } = metrics[metric];
+  const { warning, critical } = limits[metric];
   const points = useMemo(() => toChartPoints(readings, metric), [metric, readings]);
   const highest = Math.max(...readings.map((reading) => reading[metric]));
 

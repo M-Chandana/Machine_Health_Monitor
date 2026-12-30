@@ -1,22 +1,22 @@
 import { Text, View } from 'react-native';
 
-import type { Metric, Reading } from '@/api/types';
+import type { Limits, Metric, Reading } from '@/api/types';
 import { formatDateTime, formatValue, metricNames, metrics } from '@/format';
 import { radius, space } from '@/theme';
 import { makeStyles, useTheme } from '@/ThemeProvider';
 
-function levelOf(metric: Metric, value: number) {
-  if (value > metrics[metric].critical) return 'critical';
-  return value > metrics[metric].warning ? 'warning' : null;
+function levelOf(limits: Limits, metric: Metric, value: number) {
+  if (value > limits[metric].critical) return 'critical';
+  return value > limits[metric].warning ? 'warning' : null;
 }
 
-export function CurrentValues({ reading }: { reading: Reading }) {
+export function CurrentValues({ reading, limits }: { reading: Reading; limits: Limits }) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.card}>
       {metricNames.map((metric) => {
-        const level = levelOf(metric, reading[metric]);
+        const level = levelOf(limits, metric, reading[metric]);
         return (
           <View key={metric} style={styles.row}>
             <Text style={styles.label}>{metrics[metric].label}</Text>

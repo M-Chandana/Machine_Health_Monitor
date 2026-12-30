@@ -2,7 +2,9 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import { itemsStartingWith, removeStartingWith, setItem } from './storage';
 
-const PREFIX = 'query:';
+// Change the number when saved data gets a new shape, so old copies are not used.
+const PREFIX = 'cache2:';
+const OLD_PREFIX = 'query:';
 const SAVE_EVERY_MS = 3_000;
 
 type Saved = { data: unknown; updatedAt: number };
@@ -41,6 +43,7 @@ export function startSaving(client: QueryClient) {
 
 /** Load the saved copies, with their original times, so screens open without a connection. */
 export async function restoreSaved(client: QueryClient) {
+  await removeStartingWith(OLD_PREFIX);
   for (const { key, value } of await itemsStartingWith(PREFIX)) {
     const { data, updatedAt } = JSON.parse(value) as Saved;
     client.setQueryData(JSON.parse(key.slice(PREFIX.length)), data, { updatedAt });

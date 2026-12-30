@@ -47,11 +47,17 @@ export default function MachineScreen() {
         {openAlerts?.map((alert) => (
           <AlertCard key={alert.id} alert={alert} />
         ))}
-        {machine.latest && <CurrentValues reading={machine.latest} />}
+        {machine.latest && <CurrentValues reading={machine.latest} limits={machine.limits} />}
         <RangePicker value={range} onChange={setRange} />
         {readings.data ? (
           metricNames.map((metric) => (
-            <MetricChart key={metric} metric={metric} range={range} readings={readings.data} />
+            <MetricChart
+              key={metric}
+              metric={metric}
+              range={range}
+              readings={readings.data}
+              limits={machine.limits}
+            />
           ))
         ) : (
           <Message

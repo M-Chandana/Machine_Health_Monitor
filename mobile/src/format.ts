@@ -1,13 +1,9 @@
 import type { Metric } from '@/api/types';
 
-export const metrics: Record<
-  Metric,
-  { label: string; unit: string; digits: number; warning: number; critical: number }
-> = {
-  // Demo limits. They match the alert rules on the server.
-  temperature: { label: 'Temperature', unit: '°C', digits: 1, warning: 75, critical: 90 },
-  pressure: { label: 'Pressure', unit: 'bar', digits: 1, warning: 8, critical: 10 },
-  vibration: { label: 'Vibration', unit: 'mm/s', digits: 1, warning: 4.5, critical: 7 },
+export const metrics: Record<Metric, { label: string; unit: string; digits: number }> = {
+  temperature: { label: 'Temperature', unit: '°C', digits: 1 },
+  pressure: { label: 'Pressure', unit: 'bar', digits: 1 },
+  vibration: { label: 'Vibration', unit: 'mm/s', digits: 1 },
 };
 
 export const metricNames = Object.keys(metrics) as Metric[];

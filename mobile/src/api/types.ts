@@ -11,11 +11,14 @@ export type Session = { access_token: string; refresh_token: string; user: User 
 export type ReadingPoint = Record<Metric, number> & { recorded_at: string };
 export type Reading = ReadingPoint & { machine_id: number };
 
+export type Limits = Record<Metric, { warning: number; critical: number }>;
+
 export type Machine = {
   id: number;
   name: string;
   location: string;
   status: MachineStatus;
+  limits: Limits;
   latest: Reading | null;
 };
 
