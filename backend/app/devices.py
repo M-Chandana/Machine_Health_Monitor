@@ -25,3 +25,13 @@ def register_device():
     db.session.add(device)
     db.session.commit()
     return "", 204
+
+
+@bp.delete("")
+@jwt_required()
+def remove_device():
+    Device.query.filter_by(
+        push_token=push_token_from_body(), user_id=int(get_jwt_identity())
+    ).delete()
+    db.session.commit()
+    return "", 204
