@@ -38,3 +38,16 @@ export function startSaving(client: QueryClient) {
     clearTimeout(timer);
   };
 }
+
+/** Load the saved copies, with their original times, so screens open without a connection. */
+export async function restoreSaved(client: QueryClient) {
+  for (const { key, value } of await itemsStartingWith(PREFIX)) {
+    const { data, updatedAt } = JSON.parse(value) as Saved;
+    client.setQueryData(JSON.parse(key.slice(PREFIX.length)), data, { updatedAt });
+  }
+}
+
+export async function clearSaved(client: QueryClient) {
+  client.clear();
+  await removeStartingWith(PREFIX);
+}

@@ -2,6 +2,8 @@ import { createContext, use, useEffect, useState, type PropsWithChildren } from 
 
 import { send } from '@/api/client';
 import type { Session, User } from '@/api/types';
+import { restoreSaved } from '@/offline/cache';
+import { queryClient } from '@/queries';
 
 import * as session from './session';
 
@@ -26,7 +28,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     const unsubscribe = session.onChange((current) => setUser(current?.user ?? null));
-    session.restore().finally(() => setIsLoading(false));
+    const start = async () => {
+      await restoreSaved(queryClient);
+      await session.restore();
+    };
+    start()
+      .catch((error) => console.warn('Could not restore saved data', error))
+      .finally(() => setIsLoading(false));
     return unsubscribe;
   }, []);
 
