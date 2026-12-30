@@ -15,9 +15,13 @@ Sensor data is simulated, so no hardware is needed.
 
 ## Screenshots
 
-| Machines | Machine detail | Alerts | Analytics |
-|---|---|---|---|
-| ![Machine list](docs/screenshots/machines.png) | ![Live charts](docs/screenshots/machine.png) | ![Alerts](docs/screenshots/alerts.png) | ![Analytics](docs/screenshots/analytics.png) |
+| Machines | Machine detail | Analytics |
+|---|---|---|
+| ![Machine list with search and filters](docs/screenshots/machines.png) | ![Live charts](docs/screenshots/machine.png) | ![Analytics](docs/screenshots/analytics.png) |
+
+| Maintenance | Alerts, dark mode |
+|---|---|
+| ![Maintenance schedule](docs/screenshots/service.png) | ![Alerts in dark mode](docs/screenshots/alerts-dark.png) |
 
 Taken in the browser preview.
 
@@ -25,9 +29,15 @@ Taken in the browser preview.
 
 - Live temperature, pressure and vibration charts
 - Alerts for sustained problems, not single odd readings
-- Acknowledgements with notes, also while offline
+- Alert limits that a manager can change for each machine
+- Acknowledgements with notes, also while offline, and photos
+- Alerts assigned to an operator, and passed to managers if nobody responds
+- Maintenance schedule with reminders
+- QR labels that open a machine's page
+- Search and status filters
 - Saved data when there is no connection, with the time of the last update
-- Daily averages, peaks and alert counts for managers
+- Averages, peaks and alert counts over 7 or 30 days, with alert history as CSV
+- Light and dark mode
 - Push notifications in an installed build
 
 ## Run it
@@ -80,10 +90,27 @@ for private networks. To use another server, set `EXPO_PUBLIC_API_URL`.
 
 | Email | Password | Can do |
 |---|---|---|
-| `operator@example.com` | `demo1234` | Acknowledge alerts |
-| `manager@example.com` | `demo1234` | See analytics |
+| `operator@example.com` | `demo1234` | Acknowledge alerts, add photos, complete maintenance |
+| `operator2@example.com` | `demo1234` | The same, to try out assigning alerts |
+| `manager@example.com` | `demo1234` | See analytics, export, assign alerts, change limits, plan maintenance |
 
 These are for local demos only. Use `seed --password` to choose another password.
+
+## Machine labels
+
+```powershell
+cd backend
+.venv\Scripts\flask --app run labels
+```
+
+This writes `backend/labels.html` with one QR code per machine. Print it, or open it
+on the computer, and scan a label with the button at the top of the Machines tab.
+
+## Alerts nobody responds to
+
+Managers are told when an active alert is not acknowledged within 10 minutes. Set
+`ESCALATE_AFTER_MINUTES` in `backend/.env` to change this. The alert is marked in
+the app. The notification itself needs push, as described below.
 
 ## Push notifications
 
@@ -111,6 +138,7 @@ cd mobile; npm test; npm run typecheck; npm run lint
 
 - Alert limits are demo values, not safety limits for real equipment.
 - The included server is for development. Use HTTPS and a production server when deploying.
+- Photos and maintenance changes need a connection. Only acknowledgements wait offline.
 - Readings are kept forever. A real plant would need a clean-up job.
 - Not yet tested on an iPhone.
 
