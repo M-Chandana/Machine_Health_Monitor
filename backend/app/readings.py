@@ -5,7 +5,7 @@ from flask import Blueprint, abort
 
 from .alert_rules import evaluate
 from .errors import json_object
-from .extensions import db
+from .extensions import db, socketio
 from .models import Machine, Reading
 from .permissions import sensor_key_required
 from .timeutil import parse_iso, utcnow
@@ -58,4 +58,6 @@ def receive_reading():
     db.session.flush()
     evaluate(reading, db.session)
     db.session.commit()
-    return reading.to_dict(), 201
+    body = reading.to_dict()
+    socketio.emit("reading", body)
+    return body, 201
