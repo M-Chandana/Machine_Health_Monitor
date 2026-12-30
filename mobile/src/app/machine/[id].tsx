@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import type { Range } from '@/api/types';
+import { AlertCard } from '@/components/AlertCard';
 import { CurrentValues } from '@/components/CurrentValues';
 import { Message } from '@/components/Message';
 import { MetricChart } from '@/components/MetricChart';
 import { RangePicker } from '@/components/RangePicker';
 import { StatusBadge } from '@/components/StatusBadge';
 import { metricNames } from '@/format';
-import { useMachines, useReadings } from '@/queries';
+import { useAlerts, useMachines, useReadings } from '@/queries';
 import { colors, space } from '@/theme';
 
 export default function MachineScreen() {
@@ -17,6 +18,9 @@ export default function MachineScreen() {
   const [range, setRange] = useState<Range>('15m');
   const machines = useMachines();
   const readings = useReadings(id, range);
+  const openAlerts = useAlerts().data?.filter(
+    (alert) => alert.machine_id === id && alert.status === 'active',
+  );
   const machine = machines.data?.find((item) => item.id === id);
 
   if (!machine) {
@@ -35,6 +39,9 @@ export default function MachineScreen() {
       <Stack.Screen options={{ title: machine.name }} />
       <Text style={styles.location}>{machine.location}</Text>
       <StatusBadge status={machine.status} />
+      {openAlerts?.map((alert) => (
+        <AlertCard key={alert.id} alert={alert} />
+      ))}
       {machine.latest && <CurrentValues reading={machine.latest} />}
       <RangePicker value={range} onChange={setRange} />
       {readings.data ? (
