@@ -1,0 +1,66 @@
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { Card } from '@/components/Card';
+import { Message } from '@/components/Message';
+import { OfflineBanner } from '@/components/OfflineBanner';
+import { formatValue, metricNames, metrics } from '@/format';
+import { useSummary } from '@/queries';
+import { colors, space } from '@/theme';
+
+/** The server sends a plain UTC date, so show it without converting to local time. */
+const formatDay = (date: string) =>
+  new Date(date).toLocaleDateString([], { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+export default function AnalyticsScreen() {
+  const summary = useSummary();
+  if (!summary.data) {
+    return (
+      <Message
+        isLoading={summary.isFetching}
+        error={summary.error}
+        empty="No figures yet."
+        onRetry={summary.refetch}
+      />
+    );
+  }
+  const { daily, days } = summary.data;
+
+  return (
+    <>
+      <OfflineBanner updatedAt={summary.dataUpdatedAt} />
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.muted}>
+          All machines, last {days} days. Each day runs from midnight to midnight UTC.
+        </Text>
+        {metricNames.map((metric) => (
+          <Card key={metric} title={metrics[metric].label}>
+            <View style={styles.row}>
+              <Text style={[styles.cell, styles.muted]}>Day</Text>
+              <Text style={[styles.cell, styles.number, styles.muted]}>Average</Text>
+              <Text style={[styles.cell, styles.number, styles.muted]}>Maximum</Text>
+            </View>
+            {daily.map((day) => (
+              <View key={day.date} style={styles.row}>
+                <Text style={styles.cell}>{formatDay(day.date)}</Text>
+                <Text style={[styles.cell, styles.number]}>
+                  {formatValue(metric, day[metric].average)}
+                </Text>
+                <Text style={[styles.cell, styles.number]}>
+                  {formatValue(metric, day[metric].maximum)}
+                </Text>
+              </View>
+            ))}
+          </Card>
+        ))}
+      </ScrollView>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: space.md, gap: space.md },
+  row: { flexDirection: 'row' },
+  cell: { flex: 1, fontSize: 15, color: colors.ink },
+  number: { textAlign: 'right', fontVariant: ['tabular-nums'] },
+  muted: { fontSize: 13, color: colors.muted },
+});
