@@ -35,7 +35,7 @@ if (Platform.OS !== 'web') {
 export const keys = {
   machines: ['machines'] as const,
   alerts: ['alerts'] as const,
-  summary: ['summary'] as const,
+  summary: (days: number) => ['summary', days] as const,
   readings: (machineId: number, range: Range) => ['readings', machineId, range] as const,
 };
 
@@ -59,6 +59,9 @@ export function useAlerts() {
   return useQuery({ queryKey: keys.alerts, queryFn: () => api<Alert[]>('/alerts') });
 }
 
-export function useSummary() {
-  return useQuery({ queryKey: keys.summary, queryFn: () => api<Summary>('/analytics/summary') });
+export function useSummary(days: number) {
+  return useQuery({
+    queryKey: keys.summary(days),
+    queryFn: () => api<Summary>(`/analytics/summary?days=${days}`),
+  });
 }

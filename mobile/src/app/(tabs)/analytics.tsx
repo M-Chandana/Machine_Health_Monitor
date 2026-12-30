@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 import { AlertCounts } from '@/components/AlertCounts';
 import { Card } from '@/components/Card';
 import { Message } from '@/components/Message';
 import { OfflineBanner } from '@/components/OfflineBanner';
+import { Segments } from '@/components/Segments';
 import { formatValue, metricNames, metrics } from '@/format';
 import { useSummary } from '@/queries';
 import { space } from '@/theme';
@@ -13,25 +15,37 @@ import { makeStyles } from '@/ThemeProvider';
 const formatDay = (date: string) =>
   new Date(date).toLocaleDateString([], { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
+const periods = [
+  { value: 7, label: '7 days' },
+  { value: 30, label: '30 days' },
+];
+
 export default function AnalyticsScreen() {
   const styles = useStyles();
-  const summary = useSummary();
+  const [days, setDays] = useState(7);
+  const summary = useSummary(days);
   if (!summary.data) {
     return (
-      <Message
-        isLoading={summary.isFetching}
-        error={summary.error}
-        empty="No figures yet."
-        onRetry={summary.refetch}
-      />
+      <>
+        <View style={styles.content}>
+          <Segments options={periods} value={days} onChange={setDays} />
+        </View>
+        <Message
+          isLoading={summary.isFetching}
+          error={summary.error}
+          empty="No figures yet."
+          onRetry={summary.refetch}
+        />
+      </>
     );
   }
-  const { daily, days, alerts_per_machine, unacknowledged } = summary.data;
+  const { daily, alerts_per_machine, unacknowledged } = summary.data;
 
   return (
     <>
       <OfflineBanner updatedAt={summary.dataUpdatedAt} />
       <ScrollView contentContainerStyle={styles.content}>
+        <Segments options={periods} value={days} onChange={setDays} />
         <Text style={styles.muted}>
           All machines, last {days} days. Each day runs from midnight to midnight UTC.
         </Text>
