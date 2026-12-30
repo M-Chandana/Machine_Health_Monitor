@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+instance/
+*.db
+
+# Node / Expo
+node_modules/
+.expo/
+dist/
+web-build/
+/mobile/android/
+/mobile/ios/
+expo-env.d.ts
+
+# Secrets
+.env
+.env.local
+google-services.json
+*-service-account.json
+
+# Tools
+.vscode/
+.idea/
+*.log
+.DS_Store
