@@ -3,8 +3,9 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 
 from .errors import json_object
 from .extensions import db, socketio
-from .models import Alert
+from .models import Alert, User
 from .permissions import role_required
+from .push import notify_alert
 from .timeutil import utcnow
 
 bp = Blueprint("alerts", __name__, url_prefix="/alerts")
@@ -53,3 +54,30 @@ def acknowledge(alert_id):
     if result.rowcount:
         socketio.emit("alert", alert.to_dict())
     return alert.to_dict()
+
+
+@bp.put("/<int:alert_id>/assignee")
+@role_required("manager")
+def assign(alert_id):
+    """Give an open alert to an operator. A user_id of null removes the assignment."""
+    alert = db.session.get(Alert, alert_id)
+    if not alert:
+        abort(404, description="Alert not found.")
+    if alert.status != "active":
+        abort(409, description="This alert is already closed.")
+
+    user_id = json_object().get("user_id")
+    if user_id is not None:
+        user = db.session.get(User, user_id) if type(user_id) is int else None
+        if not user or user.role != "operator":
+            abort(400, description="Choose an operator.")
+
+    changed = alert.assigned_to != user_id
+    alert.assigned_to = user_id
+    db.session.commit()
+    body = alert.to_dict()
+    if changed:
+        socketio.emit("alert", body)
+        if user_id:
+            notify_alert(body, title=f"Assigned to you: {body['machine_name']}", user_id=user_id)
+    return body

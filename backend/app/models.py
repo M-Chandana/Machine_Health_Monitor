@@ -81,9 +81,11 @@ class Alert(db.Model):
     acknowledged_by = db.Column(db.ForeignKey("users.id"))
     acknowledged_at = db.Column(db.DateTime)
     note = db.Column(db.String(500))
+    assigned_to = db.Column(db.ForeignKey("users.id"))
 
     machine = db.relationship(Machine, lazy="joined")
-    acknowledger = db.relationship(User, lazy="joined")
+    acknowledger = db.relationship(User, lazy="joined", foreign_keys=[acknowledged_by])
+    assignee = db.relationship(User, lazy="joined", foreign_keys=[assigned_to])
 
     def to_dict(self):
         return {
@@ -99,6 +101,7 @@ class Alert(db.Model):
             "acknowledged_by": self.acknowledger.email if self.acknowledger else None,
             "acknowledged_at": to_iso(self.acknowledged_at),
             "note": self.note,
+            "assigned_to": self.assignee.email if self.assignee else None,
         }
 
 

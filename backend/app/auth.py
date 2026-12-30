@@ -9,6 +9,7 @@ from flask_jwt_extended import (
 from .errors import json_object
 from .extensions import db
 from .models import User
+from .permissions import role_required
 
 bp = Blueprint("auth", __name__, url_prefix="/auth")
 
@@ -42,3 +43,10 @@ def refresh():
     if not user:
         abort(401, description="This account no longer exists.")
     return {"access_token": access_token_for(user)}
+
+
+@bp.get("/operators")
+@role_required("manager")
+def list_operators():
+    """The people an alert can be assigned to."""
+    return [user.to_dict() for user in User.query.filter_by(role="operator").order_by(User.email)]
