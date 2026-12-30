@@ -87,6 +87,7 @@ class Alert(db.Model):
     machine = db.relationship(Machine, lazy="joined")
     acknowledger = db.relationship(User, lazy="joined", foreign_keys=[acknowledged_by])
     assignee = db.relationship(User, lazy="joined", foreign_keys=[assigned_to])
+    photos = db.relationship("AlertPhoto", lazy="selectin", order_by="AlertPhoto.id")
 
     def to_dict(self):
         return {
@@ -104,6 +105,7 @@ class Alert(db.Model):
             "note": self.note,
             "assigned_to": self.assignee.email if self.assignee else None,
             "escalated_at": to_iso(self.escalated_at),
+            "photo_ids": [photo.id for photo in self.photos],
         }
 
 
@@ -126,3 +128,13 @@ class MachineLimit(db.Model):
     metric = db.Column(db.String(20), primary_key=True)
     warning = db.Column(db.Float, nullable=False)
     critical = db.Column(db.Float, nullable=False)
+
+
+class AlertPhoto(db.Model):
+    __tablename__ = "alert_photos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    alert_id = db.Column(db.ForeignKey("alerts.id"), nullable=False, index=True)
+    uploaded_by = db.Column(db.ForeignKey("users.id"), nullable=False)
+    filename = db.Column(db.String(60), unique=True, nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False)

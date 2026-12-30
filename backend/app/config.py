@@ -21,6 +21,8 @@ def load_config():
         "SENSOR_API_KEY": os.getenv("SENSOR_API_KEY"),
         "PUSH_ENABLED": os.getenv("PUSH_ENABLED", "false").lower() == "true",
         "ESCALATE_AFTER": timedelta(minutes=float(os.getenv("ESCALATE_AFTER_MINUTES", "10"))),
+        "UPLOAD_DIR": os.getenv("UPLOAD_DIR", str(BACKEND_DIR / "uploads")),
+        "MAX_CONTENT_LENGTH": 6 * 1024 * 1024,
         "CORS_ORIGINS": os.getenv("CORS_ORIGINS", "http://localhost:8081").split(","),
     }
 

@@ -1,13 +1,3 @@
-import pytest
-
-
-@pytest.fixture
-def alert_id(client, headers, send):
-    for ago in (100, 98, 96):
-        send(ago=ago, temperature=80)
-    return client.get("/alerts", headers=headers()).json[0]["id"]
-
-
 def test_manager_assigns_and_removes_an_operator(client, headers, alert_id):
     manager = headers("manager")
     operator = client.get("/auth/operators", headers=manager).json[0]

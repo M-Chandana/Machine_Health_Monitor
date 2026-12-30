@@ -21,6 +21,7 @@ def make_app(database):
             "JWT_SECRET_KEY": "test-secret-that-is-long-enough-for-hs256",
             "SENSOR_API_KEY": API_KEY,
             "PUSH_ENABLED": False,
+            "UPLOAD_DIR": str(database.parent / "uploads"),
         }
     )
 
@@ -85,3 +86,11 @@ def send(client):
         return client.post("/readings", json={**body, **values}, headers={"X-API-Key": API_KEY})
 
     return _send
+
+
+@pytest.fixture
+def alert_id(client, headers, send):
+    """An open temperature warning on machine 1."""
+    for ago in (100, 98, 96):
+        send(ago=ago, temperature=80)
+    return client.get("/alerts", headers=headers()).json[0]["id"]

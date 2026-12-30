@@ -1,7 +1,20 @@
 from flask import Flask
 from flask_cors import CORS
 
-from . import alerts, analytics, auth, devices, errors, health, machines, models, readings, seed, sockets  # noqa: F401
+from . import (  # noqa: F401
+    alerts,
+    analytics,
+    auth,
+    devices,
+    errors,
+    health,
+    machines,
+    models,
+    photos,
+    readings,
+    seed,
+    sockets,
+)
 from .config import load_config, require_secrets
 from .extensions import db, jwt, socketio
 from .upgrade import add_missing_columns
@@ -27,6 +40,7 @@ def create_app(overrides=None):
     app.register_blueprint(alerts.bp)
     app.register_blueprint(analytics.bp)
     app.register_blueprint(devices.bp)
+    app.register_blueprint(photos.bp)
     app.register_blueprint(readings.bp)
 
     seed.register(app)
