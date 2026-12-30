@@ -100,3 +100,13 @@ class Alert(db.Model):
             "acknowledged_at": to_iso(self.acknowledged_at),
             "note": self.note,
         }
+
+
+class Device(db.Model):
+    """A phone that receives push notifications while its user is signed in."""
+
+    __tablename__ = "devices"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.ForeignKey("users.id"), nullable=False)
+    push_token = db.Column(db.String(255), unique=True, nullable=False)
