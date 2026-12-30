@@ -1,8 +1,8 @@
 from flask import Flask
 
-from . import errors, health, models, seed  # noqa: F401
+from . import auth, errors, health, models, seed  # noqa: F401
 from .config import load_config, require_secrets
-from .extensions import db
+from .extensions import db, jwt
 
 
 def create_app(overrides=None):
@@ -12,9 +12,11 @@ def create_app(overrides=None):
     require_secrets(app.config)
 
     db.init_app(app)
+    jwt.init_app(app)
 
     errors.register(app)
     app.register_blueprint(health.bp)
+    app.register_blueprint(auth.bp)
 
     seed.register(app)
 
