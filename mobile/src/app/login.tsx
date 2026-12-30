@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { isDemo } from '@/api/config';
 import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/Button';
 import { radius, space, touchTarget } from '@/theme';
@@ -70,6 +71,12 @@ export default function LoginScreen() {
             </Text>
           )}
           <Button label="Sign in" onPress={submit} busy={busy} />
+          {isDemo && (
+            <Text style={styles.demo}>
+              Demo with simulated machines. Sign in as operator@example.com or manager@example.com
+              with the password demo1234. Changes are lost when you reload the page.
+            </Text>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -102,5 +109,6 @@ const useStyles = makeStyles((colors) => ({
     color: colors.ink,
     backgroundColor: colors.surface,
   },
+  demo: { fontSize: 14, lineHeight: 20, color: colors.muted },
   error: { color: colors.danger, fontSize: 15 },
 }));

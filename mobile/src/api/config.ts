@@ -14,3 +14,6 @@ function resolveApiUrl() {
 }
 
 export const API_URL = resolveApiUrl();
+
+/** The public demo page has no server. It simulates one inside the browser. */
+export const isDemo = process.env.EXPO_PUBLIC_DEMO === '1' && !process.env.EXPO_PUBLIC_API_URL;

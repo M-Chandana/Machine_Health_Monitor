@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Image, View } from 'react-native';
 
-import { API_URL } from '@/api/config';
+import { API_URL, isDemo } from '@/api/config';
 import * as session from '@/auth/session';
 
 import type { PhotoImageProps } from './PhotoImage';
+
+async function loadPhoto(id: number): Promise<Blob | null> {
+  const token = session.get()?.access_token;
+  if (isDemo) return (await import('@/demo')).demo.handle(`/photos/${id}`, { token }) as Blob;
+  const headers = { Authorization: `Bearer ${token}` };
+  const response = await fetch(`${API_URL}/photos/${id}`, { headers });
+  return response.ok ? response.blob() : null;
+}
 
 /** Browser images cannot send a token, so the preview downloads the photo first. */
 export function PhotoImage({ id, label, style }: PhotoImageProps) {
@@ -13,9 +21,7 @@ export function PhotoImage({ id, label, style }: PhotoImageProps) {
   useEffect(() => {
     let created: string | undefined;
     let closed = false;
-    const headers = { Authorization: `Bearer ${session.get()?.access_token}` };
-    fetch(`${API_URL}/photos/${id}`, { headers })
-      .then((response) => (response.ok ? response.blob() : null))
+    loadPhoto(id)
       .then((blob) => {
         if (!blob || closed) return;
         created = URL.createObjectURL(blob);

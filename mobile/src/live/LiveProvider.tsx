@@ -2,7 +2,7 @@ import { createContext, use, useEffect, useState, type PropsWithChildren } from 
 import { io } from 'socket.io-client';
 
 import { refreshAccessToken } from '@/api/authorized';
-import { API_URL } from '@/api/config';
+import { API_URL, isDemo } from '@/api/config';
 import type { Alert, Machine, Range, Reading, ReadingPoint } from '@/api/types';
 import { useAuth } from '@/auth/AuthContext';
 import * as session from '@/auth/session';
@@ -40,12 +40,24 @@ function onAlert(alert: Alert) {
   queryClient.invalidateQueries({ queryKey: keys.machines });
 }
 
+function listenToDemo() {
+  const listening = import('@/demo').then(({ demo }) =>
+    demo.subscribe((event) =>
+      event.type === 'reading' ? onReading(event.data) : onAlert(event.data),
+    ),
+  );
+  return () => {
+    void listening.then((stop) => stop());
+  };
+}
+
 export function LiveProvider({ children }: PropsWithChildren) {
   const userId = useAuth().user?.id;
   const [connected, setConnected] = useState(true);
 
   useEffect(() => {
     if (!userId) return;
+    if (isDemo) return listenToDemo();
     let retry: ReturnType<typeof setTimeout> | undefined;
     let closed = false;
     const socket = io(API_URL, {

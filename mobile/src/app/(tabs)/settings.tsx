@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 
-import { API_URL } from '@/api/config';
+import { API_URL, isDemo } from '@/api/config';
 import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -38,7 +38,7 @@ export default function SettingsScreen() {
             ? 'Operator: can acknowledge alerts and add notes'
             : 'Manager: can review alerts and analytics'}
         </Text>
-        <Text style={styles.muted}>Server: {API_URL}</Text>
+        <Text style={styles.muted}>Server: {isDemo ? 'simulated in this browser' : API_URL}</Text>
       </Card>
       <Card title="Appearance">
         <Segments options={themes} value={choice} onChange={setChoice} />
